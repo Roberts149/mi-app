@@ -53,3 +53,32 @@ W=android/app/src/main/assets/public
 cp inicio.js cascada.jpg "$W/"
 sed -i 's#<script src="extras3.js"></script>#&<script src="inicio.js"></script>#' "$W/index.html"
 grep -q 'inicio.js' "$W/index.html"
+
+# Firma fija: se crea una sola vez y se guarda cifrada en firma.enc
+[ ${#CLAVE} -ge 20 ] || { echo "Falta el secreto FIRMA o es muy corto"; exit 1; }
+K="$HOME/firma.keystore"
+if [ -f firma.enc ]; then
+  openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in firma.enc -out "$K" -pass env:CLAVE
+else
+  keytool -genkeypair -keystore "$K" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=MRCASCADAS"
+  openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in "$K" -out firma.enc -pass env:CLAVE
+  git config user.name "github-actions"
+  git config user.email "github-actions@users.noreply.github.com"
+  git add firma.enc
+  git commit -m "Firma fija"
+  git push
+fi
+cat >> android/app/build.gradle <<EOF
+
+android {
+  signingConfigs {
+    debug {
+      storeFile file("$K")
+      storePassword "android"
+      keyAlias "androiddebugkey"
+      keyPassword "android"
+    }
+  }
+}
+EOF
+echo "Firma fija aplicada"
