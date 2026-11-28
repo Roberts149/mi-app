@@ -84,3 +84,18 @@ if(d)move(pl,d);else{var b=document.activeElement;if(pl.contains(b)&&b.tagName==
 },true);
 new MutationObserver(function(){if(vp.classList.contains('hidden'))off()}).observe(vp,{attributes:true,attributeFilter:['class']});
 })();
+/* Barra de tiempo en películas y series */
+;(function(){
+var v=document.getElementById('vid'),bar=document.querySelector('#pl .bar.b');
+if(!v||!bar||document.getElementById('xtime'))return;
+var st=document.createElement('style');
+st.textContent='#pl .bar.b{flex-wrap:wrap}#xtime{order:-1;flex:0 0 100%;color:#ffe9a0;font-weight:700;text-align:center;font-size:17px}#xtime i{display:block;height:8px;margin-top:5px;background:#ffffff45;border-radius:8px;overflow:hidden}#xtime s{display:block;height:100%;width:0;background:#ffcb45}#xtime.no{display:none}';
+document.head.appendChild(st);
+var el=document.createElement('div');el.id='xtime';el.className='no';el.innerHTML='<span></span><i><s></s></i>';bar.appendChild(el);
+function f(n){n=Math.max(0,Math.floor(n));var h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return(h?h+':'+(m<10?'0':''):'')+m+':'+(s<10?'0':'')+s}
+function up(){var d=v.duration,t=v.currentTime,ok=isFinite(d)&&d>0&&/\/(movie|series)\/|\.(mp4|mkv|avi)(\?|$)/i.test(v.currentSrc||'');
+el.classList.toggle('no',!ok);if(!ok)return;
+el.querySelector('span').textContent='Va: '+f(t)+'  ·  Falta: '+f(d-t)+'  ·  Total: '+f(d);
+el.querySelector('s').style.width=Math.min(100,t/d*100)+'%'}
+['timeupdate','durationchange','emptied','loadedmetadata'].forEach(function(n){v.addEventListener(n,up)});
+})();
