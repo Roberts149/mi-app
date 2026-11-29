@@ -139,3 +139,14 @@ window.addEventListener('keydown',function(e){if(!box)return;var k=e.key,a=[].sl
 if(/^Arrow/.test(k)){a[i===0?1:0].focus()}else if(k==='Enter'||k===' '){if(!e.repeat)(a[i]||a[0]).click()}else if(k==='Escape'){history.back()}else return;
 e.preventDefault();e.stopImmediatePropagation()},true);
 })();
+/* Si una película o serie falla, abrir sola el otro reproductor */
+;(function(){
+var $=function(i){return document.getElementById(i)},pm=$('pm'),v=$('vid'),vp=$('vPlayer'),tm=0;
+if(!pm||!v||!vp)return;
+function fallo(){return(pm.textContent||'').indexOf('No se pudo reproducir')===0}
+new MutationObserver(function(){clearTimeout(tm);if(!fallo())return;
+if(!/\/(movie|series)\/|\.(mp4|mkv|avi)(\?|$)/i.test(v.currentSrc||v.src||''))return;
+var n=$('pt').textContent,to=$('toast');to.textContent='Abriendo el otro reproductor…';to.classList.add('show');
+tm=setTimeout(function(){to.classList.remove('show');var b=$('bvlc');if(b&&fallo()&&!vp.classList.contains('hidden')&&$('pt').textContent===n)b.click()},2500)
+}).observe(pm,{childList:true,characterData:true,subtree:true});
+})();
