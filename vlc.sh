@@ -82,3 +82,8 @@ android {
 }
 EOF
 echo "Firma fija aplicada"
+
+# Numero de version nuevo en cada compilacion
+sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"[^\"]*\"/versionName \"1.${GITHUB_RUN_NUMBER}\"/" android/app/build.gradle
+grep -q "versionCode ${GITHUB_RUN_NUMBER}" android/app/build.gradle
+echo "Version 1.${GITHUB_RUN_NUMBER}"
