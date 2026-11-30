@@ -31,7 +31,13 @@ public class MainActivity extends BridgeActivity {
             try {
               startActivity(i);
             } catch (Exception e) {
-              aviso("No se pudo abrir " + nombre + ". Revisa que este instalado.");
+              // Si falta Just Player, intenta con VLC
+              try {
+                i.setPackage("org.videolan.vlc");
+                startActivity(i);
+              } catch (Exception sinVlc) {
+                aviso("Instala " + nombre + " o VLC para ver esta pelicula.");
+              }
             }
           }, 2500);
           return true;
@@ -40,6 +46,27 @@ public class MainActivity extends BridgeActivity {
         }
       }
     }, "MrcVlc");
+  }
+
+  // Control remoto: la app debe tener el foco (Fire TV)
+  private void enfocar() {
+    if (getBridge() == null) return;
+    android.webkit.WebView w = getBridge().getWebView();
+    w.setFocusable(true);
+    w.setFocusableInTouchMode(true);
+    if (!w.hasFocus()) w.requestFocus();
+  }
+
+  @Override
+  public void onWindowFocusChanged(boolean tiene) {
+    super.onWindowFocusChanged(tiene);
+    if (tiene) enfocar();
+  }
+
+  @Override
+  public boolean dispatchKeyEvent(android.view.KeyEvent tecla) {
+    enfocar();
+    return super.dispatchKeyEvent(tecla);
   }
 
   private void aviso(String texto) {
