@@ -73,7 +73,9 @@ public class MainActivity extends BridgeActivity {
   @Override
   public void onBackPressed() {
     android.webkit.WebView w = getBridge().getWebView();
-    if (w.canGoBack()) w.goBack(); else super.onBackPressed();
+    w.evaluateJavascript("(function(){var h=document.getElementById('vHome'),m=document.getElementById('modal');"
+        + "if(h&&!h.classList.contains('hidden')&&m.classList.contains('hidden'))return false;history.back();return true})()",
+        r -> { if (!"true".equals(r)) finish(); });
   }
 
   private void aviso(String texto) {
