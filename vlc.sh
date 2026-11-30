@@ -69,6 +69,13 @@ public class MainActivity extends BridgeActivity {
     return super.dispatchKeyEvent(tecla);
   }
 
+  // Boton Atras: regresa dentro de la app; solo sale desde el inicio
+  @Override
+  public void onBackPressed() {
+    android.webkit.WebView w = getBridge().getWebView();
+    if (w.canGoBack()) w.goBack(); else super.onBackPressed();
+  }
+
   private void aviso(String texto) {
     new android.app.AlertDialog.Builder(this).setTitle("Aviso").setMessage(texto).setPositiveButton("OK", null).show();
   }
