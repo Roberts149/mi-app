@@ -105,7 +105,7 @@ var $=function(i){return document.getElementById(i)},LS=window.localStorage,grid
 if(!grid||!tabs||!add)return;
 function say(s){var t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(say.k);say.k=setTimeout(function(){t.classList.remove('show')},2800)}
 function key(){return LS.getItem('mrc.tmdb')||''}
-function api(q,k){var u='https://api.themoviedb.org/3/search/movie?language=es-MX&'+q,o={};
+function api(q,k,tv){var u='https://api.themoviedb.org/3/search/'+(tv?'tv':'movie')+'?language=es-MX&'+q,o={};
 if(k.indexOf('eyJ')===0)o.headers={Authorization:'Bearer '+k};else u+='&api_key='+encodeURIComponent(k);
 return fetch(u,o).then(function(r){if(!r.ok)throw new Error(r.status===401?'La clave no es válida':'Error '+r.status);return r.json()})}
 var kb=document.createElement('button');kb.className='s';
@@ -115,24 +115,24 @@ if(!v){LS.removeItem('mrc.tmdb');lab();say('Clave quitada');return}
 say('Comprobando…');api('query=matrix',v).then(function(){LS.setItem('mrc.tmdb',v);lab();say('Clave correcta ✓')}).catch(function(e){say(e.message)})};
 add.parentNode.appendChild(kb);
 var st=document.createElement('style');
-st.textContent='#xficha{position:fixed;inset:0;z-index:45;overflow:auto;padding:24px 4vw;background:linear-gradient(160deg,#1c62ad,#0b2f5c);color:#fff;display:flex;flex-wrap:wrap;gap:20px;align-content:flex-start;justify-content:center}#xficha img{width:min(60vw,260px);max-height:70vh;object-fit:contain;border-radius:14px;border:3px solid #ffcb45}#xficha div{flex:1 1 280px;max-width:640px}#xficha h2{margin:0 0 6px;color:#ffcb45}#xficha p{font-size:16px}#xficha button{margin:6px 8px 6px 0}#xficha button:focus{outline:4px solid #fff;box-shadow:0 0 20px #ffcb45}#xficha small{display:block;margin-top:14px;opacity:.7;font-size:11px}';
+st.textContent='#xficha{position:fixed;inset:0;z-index:45;overflow:auto;padding:24px 4vw;background:linear-gradient(160deg,#1c62ad,#0b2f5c);color:#fff;display:flex;flex-wrap:wrap;gap:20px;align-content:flex-start;justify-content:center}#xficha img{width:min(60vw,260px);max-height:70vh;object-fit:contain;border-radius:14px;border:3px solid #ffcb45}#xficha div{flex:1 1 280px;max-width:640px}#xficha h2{margin:0 0 6px;color:#ffcb45}#xficha p{font-size:16px}#xficha button{margin:6px 8px 6px 0}#xficha button:focus{outline:4px solid #fff;box-shadow:0 0 20px #ffcb45}#xficha small{display:block;margin-top:14px;opacity:.7;font-size:11px}@media(max-width:600px){#xficha{padding-top:14px;gap:10px}#xficha img{width:42vw}#xficha h2{font-size:21px}}';
 document.head.appendChild(st);
 var box=null,after=null,pass=false,card=null;
 function el(t,x,p){var e=document.createElement(t);if(x)e.textContent=x;if(p)p.appendChild(e);return e}
-function show(b){card=b;var name=(b.querySelector('span')||b).textContent.trim(),y=(name.match(/\((19|20)\d\d\)/)||[''])[0].slice(1,5);
+function show(b){card=b;var tv=tabs.querySelector('.on').dataset.t==='series';var name=(b.querySelector('span')||b).textContent.trim(),y=(name.match(/\((19|20)\d\d\)/)||[''])[0].slice(1,5);
 var q=name.replace(/\[[^\]]*\]|\([^)]*\)|\|[^|]*\|/g,' ').replace(/\b(4K|UHD|FHD|HD|1080p|720p|LATINO|CASTELLANO|SUBTITULAD[AO])\b/gi,' ').replace(/^\s*[A-Z]{2}\s*[-:]\s*/,'').replace(/\s+/g,' ').trim();
 box=el('section');box.id='xficha';var im=el('img',null,box),d=el('div',null,box),h=el('h2',name,d),m=el('b','',d),p=el('p','Buscando información…',d);
 im.alt='';var own=b.querySelector('img');if(own)im.src=own.src;else im.style.display='none';
-var go=el('button','▶ Reproducir',d),no=el('button','‹ Volver',d);go.type=no.type='button';no.className='s';
+var go=el('button',tv?'▶ Ver episodios':'▶ Reproducir',d),no=el('button','‹ Volver',d);go.type=no.type='button';no.className='s';d.insertBefore(go,p);d.insertBefore(no,p);
 el('small','Datos: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',d);
 go.onclick=function(){after=function(){pass=true;card.click();pass=false};history.back()};no.onclick=function(){history.back()};
 document.body.appendChild(box);history.pushState({v:'browse',sec:1,ficha:1},'');go.focus();
-var me=box;api('query='+encodeURIComponent(q)+(y?'&year='+y:''),key()).then(function(r){if(box!==me)return;var f=r.results&&r.results[0];
-if(!f){p.textContent='No encontré información de esta película.';return}
-h.textContent=f.title;m.textContent=(f.release_date||'').slice(0,4)+(f.vote_average?'  ·  ⭐ '+f.vote_average.toFixed(1)+' / 10':'');
+var me=box;api('query='+encodeURIComponent(q)+(y?(tv?'&first_air_date_year=':'&year=')+y:''),key(),tv).then(function(r){if(box!==me)return;var f=r.results&&r.results[0];
+if(!f){p.textContent='No encontré información de este título.';return}
+h.textContent=f.title||f.name;m.textContent=(f.release_date||f.first_air_date||'').slice(0,4)+(f.vote_average?'  ·  ⭐ '+f.vote_average.toFixed(1)+' / 10':'');
 p.textContent=f.overview||'Sin sinopsis en español.';if(f.poster_path){im.src='https://image.tmdb.org/t/p/w342'+f.poster_path;im.style.display=''}}).catch(function(e){if(box===me)p.textContent=e.message})}
 grid.addEventListener('click',function(e){var b=e.target.closest('.cm'),t=tabs.querySelector('.on');
-if(!b||pass||!key()||!t||t.dataset.t!=='vod')return;e.preventDefault();e.stopPropagation();show(b)},true);
+if(!b||pass||!key()||!t||!/^(vod|series)$/.test(t.dataset.t))return;e.preventDefault();e.stopPropagation();show(b)},true);
 window.addEventListener('popstate',function(){if(!box)return;box.remove();box=null;var f=after;after=null;
 setTimeout(function(){if(f)f();else if(card)card.focus()},60)});
 window.addEventListener('keydown',function(e){if(!box)return;var k=e.key,a=[].slice.call(box.querySelectorAll('button')),i=a.indexOf(document.activeElement);
