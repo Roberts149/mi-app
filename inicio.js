@@ -150,3 +150,12 @@ var n=$('pt').textContent,to=$('toast');to.textContent='Abriendo el otro reprodu
 tm=setTimeout(function(){to.classList.remove('show');var b=$('bvlc');if(b&&fallo()&&!vp.classList.contains('hidden')&&$('pt').textContent===n)b.click()},2500)
 }).observe(pm,{childList:true,characterData:true,subtree:true});
 })();
+/* Carátulas tamaño póster en películas y series */
+;(function(){
+var g=document.getElementById('grid'),t=document.getElementById('tabs');
+if(!g||!t)return;
+var st=document.createElement('style');
+st.textContent='#grid.xpost{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}#grid.xpost .cm{padding:0 0 8px;overflow:hidden;justify-content:flex-start}#grid.xpost .cm img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;background:#0d0c08}#grid.xpost .cm span{padding:0 6px}';
+document.head.appendChild(st);
+new MutationObserver(function(){var a=t.querySelector('.on');g.classList.toggle('xpost',!!a&&/^(vod|series)$/.test(a.dataset.t))}).observe(g,{childList:true});
+})();
