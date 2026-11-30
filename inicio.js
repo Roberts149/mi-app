@@ -158,4 +158,27 @@ var st=document.createElement('style');
 st.textContent='#grid.xpost{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}#grid.xpost .cm{padding:0 0 8px;overflow:hidden;justify-content:flex-start}#grid.xpost .cm img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;background:#0d0c08}#grid.xpost .cm span{padding:0 6px}';
 document.head.appendChild(st);
 new MutationObserver(function(){var a=t.querySelector('.on');g.classList.toggle('xpost',!!a&&/^(vod|series)$/.test(a.dataset.t))}).observe(g,{childList:true});
+})();/* Recién agregadas primero y episodios vistos */
+;(function(){
+var LS=window.localStorage,sheet=document.getElementById('sheet'),v=document.getElementById('vid'),ids=[],orig=JSON.parse;
+function fecha(x){return +(x.added||x.last_modified)||0}
+JSON.parse=function(t,r){var d=orig.call(JSON,t,r);try{
+if(Array.isArray(d)&&d[0]&&(d[0].series_id!=null||(d[0].container_extension&&d[0].stream_type!=='live')))d.sort(function(a,b){return fecha(b)-fecha(a)});
+else if(d&&d.episodes){ids=[];Object.keys(d.episodes).sort(function(a,b){return a-b}).forEach(function(k){(d.episodes[k]||[]).forEach(function(p){ids.push(String(p.id))})})}
+}catch(e){}return d};
+if(!sheet||!v)return;
+function clave(){return 'mrc.v.'+LS.getItem('mrc.last')}
+function vistos(){try{return orig(LS.getItem(clave()))||{}}catch(e){return {}}}
+function marcar(id){try{var o=vistos();o[id]=Date.now();LS.setItem(clave(),JSON.stringify(o))}catch(e){}}
+v.addEventListener('loadstart',function(){var m=(v.getAttribute('src')||'').match(/\/series\/.*\/(\d+)\.\w+(\?|$)/);if(m)marcar(m[1])});
+var st=document.createElement('style');
+st.textContent='.ep.xv:before{content:"✓ ";color:#6dff8a;font-weight:900}.ep.xlast{border:3px solid #ffcb45!important;background:#1b5fa8!important;color:#fff!important}.ep.xlast:after{content:"  ◀ Último visto";color:#ffe9a0}';
+document.head.appendChild(st);
+new MutationObserver(function(){var h=sheet.querySelector('h4'),a=sheet.querySelectorAll('.ep');
+if(!h||h.textContent.indexOf('Temporada')!==0||!a.length||a.length!==ids.length||a[0].dataset.x)return;
+var o=vistos(),ult=null,t=0;
+[].forEach.call(a,function(b,i){var id=ids[i];b.dataset.x=id;b.addEventListener('click',function(){marcar(id)});
+if(o[id]){b.classList.add('xv');if(o[id]>t){t=o[id];ult=b}}});
+if(ult){ult.classList.add('xlast');setTimeout(function(){ult.focus();ult.scrollIntoView({block:'center'})},100)}
+}).observe(sheet,{childList:true});
 })();
