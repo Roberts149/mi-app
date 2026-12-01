@@ -181,4 +181,41 @@ var o=vistos(),ult=null,t=0;
 if(o[id]){b.classList.add('xv');if(o[id]>t){t=o[id];ult=b}}});
 if(ult){ult.classList.add('xlast');setTimeout(function(){ult.focus();ult.scrollIntoView({block:'center'})},100)}
 }).observe(sheet,{childList:true});
+})();/* Ficha pro (actores y trailer) y aviso de actualizacion */
+;(function(){
+var LS=window.localStorage,$=function(i){return document.getElementById(i)},of=window.fetch,V=window.MRC_V;
+var st=document.createElement('style');
+st.textContent='#xficha p.xi{font-size:14px;margin:6px 0;opacity:.9}#xupd{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:#0f427d;color:#fff;border:2px solid #ffcb45;border-radius:16px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:92vw;box-shadow:0 8px 24px #000a}#xupd span{flex:1 1 100%;font-size:13px;opacity:.85}#xupd button{padding:8px 14px;border:0;border-radius:10px;background:#1b5fa8;color:#fff;font-weight:700}#xupd button:focus{outline:4px solid #fff;background:#ffcb45;color:#111}';
+document.head.appendChild(st);
+function tm(path){var k=LS.getItem('mrc.tmdb')||'',u='https://api.themoviedb.org/3/'+path,o={};
+if(k.indexOf('eyJ')===0)o.headers={Authorization:'Bearer '+k};else u+='&api_key='+encodeURIComponent(k);
+return of.call(window,u,o).then(function(r){return r.json()})}
+function linea(box,ref,t){if(!t)return;var e=document.createElement('p');e.className='xi';e.textContent=t;ref.parentNode.insertBefore(e,ref.nextSibling);return e}
+function extra(id,tv){var box=$('xficha');if(!box)return;
+tm((tv?'tv/':'movie/')+id+'?language=es-MX&append_to_response=credits,videos&include_video_language=es,en,null').then(function(d){
+if(!d||$('xficha')!==box)return;var p=box.querySelector('p'),go=box.querySelector('button');if(!p||!go)return;
+var cr=d.credits||{},cast=(cr.cast||[]).slice(0,6).map(function(x){return x.name}).join(', '),
+dir=(cr.crew||[]).filter(function(x){return x.job==='Director'}).slice(0,2).map(function(x){return x.name}).join(', '),
+rt=tv?(d.episode_run_time||[])[0]:d.runtime,dur=rt?(rt>=60?Math.floor(rt/60)+' h '+(rt%60)+' min':rt+' min'):'',
+inf=[(d.genres||[]).map(function(g){return g.name}).join(', '),dur,tv&&d.number_of_seasons?d.number_of_seasons+' temp.':''].filter(Boolean).join('  ·  ');
+var r=p;r=linea(box,r,cast?'Con: '+cast:'')||r;r=linea(box,r,dir?'Dirección: '+dir:'')||r;linea(box,p,inf);
+var vs=((d.videos||{}).results||[]).filter(function(x){return x.site==='YouTube'}),
+v=vs.filter(function(x){return x.type==='Trailer'&&x.iso_639_1==='es'})[0]||vs.filter(function(x){return x.type==='Trailer'})[0]||vs[0];
+if(v){var b=document.createElement('button');b.type='button';b.textContent='🎞️ Tráiler';go.parentNode.insertBefore(b,go.nextSibling);b.onclick=function(){location.href='https://www.youtube.com/watch?v='+v.key}}
+}).catch(function(){})}
+window.fetch=function(u){var p=of.apply(this,arguments);
+try{var m=String(u).match(/themoviedb\.org\/3\/search\/(movie|tv)\?/);
+if(m)p.then(function(r){return r.clone().json()}).then(function(j){var f=j&&j.results&&j.results[0];if(f)extra(f.id,m[1]==='tv')}).catch(function(){})}catch(e){}
+return p};
+function aviso(n,u){var d=document.createElement('div');d.id='xupd';
+d.innerHTML='<b>🔔 Nueva versión #'+n+'</b><span>Tienes la #'+V+'. En TV usa tu código de Downloader.</span>';
+var a=document.createElement('button'),b=document.createElement('button');a.type=b.type='button';a.textContent='⬇ Descargar';b.textContent='Ahora no';
+a.onclick=function(){location.href=u};b.onclick=function(){LS.setItem('mrc.skip',n);d.remove()};
+d.appendChild(a);d.appendChild(b);document.body.appendChild(d);a.focus()}
+function chequeo(){if(Date.now()-(+LS.getItem('mrc.updt')||0)<6*3600000)return;
+of.call(window,'https://api.github.com/repos/Roberts149/mi-app/releases/tags/ultima').then(function(r){return r.json()}).then(function(j){
+LS.setItem('mrc.updt',Date.now());var m=/v(\d+)/i.exec(j.name||''),n=m?+m[1]:0,a=(j.assets||[])[0];
+if(n>V&&a&&n!==+LS.getItem('mrc.skip'))aviso(n,a.browser_download_url)}).catch(function(){})}
+if(V){var c=0,vp=$('vPlayer'),iv=setInterval(function(){if(++c>60)return clearInterval(iv);
+if($('intro')||(vp&&!vp.classList.contains('hidden')))return;clearInterval(iv);chequeo()},2000)}
 })();
