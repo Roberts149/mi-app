@@ -270,3 +270,20 @@ if(!p){LS.removeItem('mrc.pin');un=false;borraCache();say('Control parental quit
 else if(/^\d{4}$/.test(p)){LS.setItem('mrc.pin',hash(p));un=false;filtraCache();say('PIN cambiado y bloqueado 🔒')}else say('El PIN debe tener 4 números')}
 lab()};add.parentNode.appendChild(pb)}
 })();
+/* Temporizador para dormir */
+;(function(){
+var $=function(i){return document.getElementById(i)},bar=document.querySelector('#pl .bar.t'),vp=$('vPlayer'),v=$('vid');
+if(!bar||!vp||!v||$('xsl'))return;
+var b=document.createElement('button');b.id='xsl';b.type='button';b.className='s';b.textContent='😴';bar.appendChild(b);
+var op=[15,30,60,90],ci=-1,end=0,tm=0,wn=0,tk=0;
+function say(s){var t=$('toast');if(!t)return;t.textContent=s;t.classList.add('show');clearTimeout(say.k);say.k=setTimeout(function(){t.classList.remove('show')},3000)}
+function stop(){end=0;clearTimeout(tm);clearTimeout(wn);clearInterval(tk);b.textContent='😴'}
+function label(){b.textContent='😴 '+Math.max(0,Math.ceil((end-Date.now())/60000))+' min'}
+function fire(){if(!end)return;stop();ci=-1;try{v.pause()}catch(e){}say('😴 Buenas noches');var x=$('px');setTimeout(function(){if(x&&!vp.classList.contains('hidden'))x.click()},1200)}
+function set(min){stop();end=Date.now()+min*60000;label();
+tk=setInterval(function(){if(end&&Date.now()>=end)fire();else if(end)label()},15000);
+wn=setTimeout(function(){say('😴 Se apagará en 1 minuto. Toca 😴 para cambiar el tiempo')},Math.max(0,min-1)*60000);
+tm=setTimeout(fire,min*60000);say('😴 Se apagará en '+min+' minutos')}
+b.onclick=function(){ci++;if(ci>=op.length){ci=-1;stop();say('😴 Temporizador apagado');return}set(op[ci])};
+new MutationObserver(function(){if(vp.classList.contains('hidden')&&end){ci=-1;stop()}}).observe(vp,{attributes:true,attributeFilter:['class']});
+})();
