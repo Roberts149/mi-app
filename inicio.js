@@ -219,3 +219,54 @@ if(n>V&&a&&n!==+LS.getItem('mrc.skip'))aviso(n,a.browser_download_url)}).catch(f
 if(V){var c=0,vp=$('vPlayer'),iv=setInterval(function(){if(++c>60)return clearInterval(iv);
 if($('intro')||(vp&&!vp.classList.contains('hidden')))return;clearInterval(iv);chequeo()},2000)}
 })();
+/* Continuar viendo en el inicio y control parental con PIN */
+;(function(){
+var LS=window.localStorage,$=function(i){return document.getElementById(i)},m=$('mini'),vb=$('vBrowse'),add=$('add'),un=false;
+function jget(k){try{return JSON.parse(LS.getItem(k))}catch(e){return null}}
+function say(s){var t=$('toast');if(!t)return;t.textContent=s;t.classList.add('show');clearTimeout(say.k);say.k=setTimeout(function(){t.classList.remove('show')},2800)}
+/* --- Continuar viendo --- */
+if(m&&vb){
+var st=document.createElement('style');
+st.textContent='#mini .xcv{padding:12px 16px 0}#mini .xcv h2{margin:0 0 8px;font-size:18px;color:#ffcb45;text-transform:uppercase}#mini .xrow{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 8px}#mini .xc{flex:0 0 112px;display:flex;flex-direction:column;align-items:stretch;border-radius:12px;padding:0 0 6px;background:#0f427d;box-shadow:inset 0 0 0 2px #ffcb4588;overflow:hidden;text-align:left}#mini .xc img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#0b2f5c}#mini .xc b{font-size:13px;padding:4px 6px 0;font-weight:600;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#mini .xc small{padding:0 6px;color:#fff0b8;font-size:12px}';
+document.head.appendChild(st);
+function hms(s){var h=Math.floor(s/3600),n=Math.floor(s%3600/60),c=s%60;return(h?h+':'+(n<10?'0':''):'')+n+':'+(c<10?'0':'')+c}
+function lista(){var id=LS.getItem('mrc.last'),o=[];if(!id)return o;var r=jget('mrc.r.'+id)||[],p=jget('mrc.p.'+id)||{};
+r.forEach(function(x,i){if(x&&x.t!=='live'&&p[x.k]>0&&o.length<8)o.push({x:x,i:i,s:p[x.k]})});return o}
+function abre(i){var t=m.querySelector('.mt[data-a="rec"]');if(!t)return;t.click();var c=$('grid').children[i],b=c&&c.querySelector('.cm');if(b)b.click()}
+function pinta(){var old=m.querySelector('.xcv');if(old)old.remove();var L=lista();if(!L.length)return;
+var d=document.createElement('div');d.className='xcv';d.innerHTML='<h2>▶ Continuar viendo</h2><div class="xrow"></div>';var row=d.lastChild;
+L.forEach(function(o){var b=document.createElement('button');b.type='button';b.className='xc';
+if(o.x.l){var im=new Image();im.referrerPolicy='no-referrer';im.onerror=function(){im.remove()};im.src=o.x.l;b.appendChild(im)}
+var n=document.createElement('b'),s=document.createElement('small');n.textContent=o.x.n;s.textContent='Desde '+hms(o.s);b.appendChild(n);b.appendChild(s);
+b.onclick=function(e){e.stopPropagation();abre(o.i)};row.appendChild(b)});
+m.insertBefore(d,m.querySelector('.mm'))}
+new MutationObserver(function(){if(vb.classList.contains('mnu'))pinta()}).observe(vb,{attributes:true,attributeFilter:['class']});
+if(vb.classList.contains('mnu'))pinta()}
+/* --- Control parental con PIN --- */
+var RX=/adult|xxx|porn|erotic|\bsex(o|y)?\b|\+\s?18|18\s?\+|\+\s?21|21\s?\+|nsfw|hentai|playboy/;
+function adulto(n){return RX.test(String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase())}
+function hash(s){var h=5381,i;s='mrc'+s;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)}
+function bloqueado(){return !!LS.getItem('mrc.pin')&&!un}
+function cacheOp(fn){try{var q=indexedDB.open('mrc',1);q.onupgradeneeded=function(){q.result.createObjectStore('c')};
+q.onsuccess=function(){var cu=q.result.transaction('c','readwrite').objectStore('c').openCursor();cu.onsuccess=function(){var c=cu.result;if(!c)return;if(/^s\d+(live|vod|series)$/.test(c.key))fn(c);c.continue()}}}catch(e){}}
+function filtraCache(){cacheOp(function(c){var v=c.value,d=v&&v.d;if(!d||!d.c||!d.i)return;var ad={};
+d.c=d.c.filter(function(x){if(adulto(x.name)){ad[x.id]=1;return false}return true});d.i=d.i.filter(function(x){return !ad[x.g]});c.update(v)})}
+function borraCache(){cacheOp(function(c){c.delete()})}
+var pa=Promise.all.bind(Promise);
+Promise.all=function(a){return pa(a).then(function(r){try{
+if(bloqueado()&&Array.isArray(r)&&r.length===2&&Array.isArray(r[0])&&Array.isArray(r[1])&&r[0][0]&&r[0][0].category_name!==undefined){
+var ad={};r[0]=r[0].filter(function(c){if(adulto(c.category_name)){ad[String(c.category_id)]=1;return false}return true});
+r[1]=r[1].filter(function(x){return !ad[String(x.category_id)]})}}catch(e){}return r})};
+if(LS.getItem('mrc.pin'))filtraCache();
+if(add){var pb=document.createElement('button');pb.className='s';
+var lab=function(){pb.textContent=!LS.getItem('mrc.pin')?'🔓 Control parental: sin poner':un?'🔓 Control parental: desbloqueado':'🔒 Control parental: activo'};lab();
+pb.onclick=function(){var h=LS.getItem('mrc.pin'),p;
+if(!h){p=prompt('Crea un PIN de 4 números para ocultar contenido para adultos');if(p===null)return;p=p.trim();
+if(!/^\d{4}$/.test(p)){say('El PIN debe tener 4 números');return}LS.setItem('mrc.pin',hash(p));un=false;filtraCache();say('Control parental activado 🔒')}
+else if(!un){p=prompt('Escribe tu PIN para desbloquear');if(p===null)return;if(hash(p.trim())!==h){say('PIN incorrecto');return}un=true;borraCache();say('Desbloqueado hasta cerrar la app 🔓')}
+else if(confirm('¿Bloquear de nuevo?\nAceptar = bloquear\nCancelar = cambiar o quitar el PIN')){un=false;filtraCache();say('Bloqueado 🔒')}
+else{p=prompt('PIN nuevo de 4 números (déjalo vacío para quitar el control parental)');if(p===null)return;p=p.trim();
+if(!p){LS.removeItem('mrc.pin');un=false;borraCache();say('Control parental quitado')}
+else if(/^\d{4}$/.test(p)){LS.setItem('mrc.pin',hash(p));un=false;filtraCache();say('PIN cambiado y bloqueado 🔒')}else say('El PIN debe tener 4 números')}
+lab()};add.parentNode.appendChild(pb)}
+})();
