@@ -1,4 +1,4 @@
-noname: Compilar APK
+name: Compilar APK
 on:
   workflow_dispatch:
 jobs:
