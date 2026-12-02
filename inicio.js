@@ -625,4 +625,16 @@ b.remove();say('Quitado de Continuar viendo');if(!f.querySelector('.xc'))f.remov
 function marca(){var f=fila();if(!f)return;[].forEach.call(f.querySelectorAll('.xc'),function(b){if(b.querySelector('.xq'))return;var q=document.createElement('span');q.className='xq';q.textContent='✕';b.appendChild(q)})}
 new MutationObserver(marca).observe(m,{childList:true,subtree:true});marca();
 window.addEventListener('click',function(e){var q=e.target.closest&&e.target.closest('.xq');if(!q)return;e.stopPropagation();e.preventDefault();quita(q.parentNode)},true);
+})();;(function(){
+var LS=window.localStorage,$=function(i){return document.getElementById(i)},m=$('mini');
+function jget(k){try{return JSON.parse(LS.getItem(k))}catch(e){return null}}
+document.addEventListener('click',function(e){
+if(!e.target.closest||!e.target.closest('#bvlc'))return;
+var id=LS.getItem('mrc.last');if(!id)return;
+var r=jget('mrc.r.'+id)||[],x=r[0];if(!x||x.t==='live')return;
+var p=jget('mrc.p.'+id)||{};if(p[x.k]>0)return;
+p[x.k]=1;try{LS.setItem('mrc.p.'+id,JSON.stringify(p))}catch(err){}
+},true);
+function rotula(){if(!m)return;[].forEach.call(m.querySelectorAll('.xc small'),function(s){if(s.textContent==='Desde 0:01')s.textContent='▶ En VLC'})}
+if(m){new MutationObserver(rotula).observe(m,{childList:true,subtree:true});rotula()}
 })();
