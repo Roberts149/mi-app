@@ -470,4 +470,26 @@ var c=document.createElement('button');c.type='button';c.textContent='‹ Volver
 function abrir(){if(box)return;box=document.createElement('section');box.id='xpf';document.body.appendChild(box);history.pushState({v:'browse',xp:1},'');lista()}
 window.addEventListener('popstate',function(){if(box){box.remove();box=null}});
 window.addEventListener('keydown',function(e){if(box&&e.key==='Escape')history.back()});
+})();;(function(){
+var LS=window.localStorage,$=function(i){return document.getElementById(i)},sheet=$('sheet'),op=JSON.parse,cur=null;
+if(!sheet)return;
+var st=document.createElement('style');
+st.textContent='.ep.xn{box-shadow:inset 0 0 0 2px #6dff8a!important}';
+document.head.appendChild(st);
+function say(s){var t=$('toast');if(!t)return;t.textContent=s;t.classList.add('show');clearTimeout(say.k);say.k=setTimeout(function(){t.classList.remove('show')},3500)}
+JSON.parse=function(t,r){var d=op.call(JSON,t,r);try{if(d&&d.episodes&&!Array.isArray(d)){var o=[];
+Object.keys(d.episodes).sort(function(a,b){return a-b}).forEach(function(k){(d.episodes[k]||[]).forEach(function(p){o.push(String(p.id))})});cur=o}}catch(e){}return d};
+function clave(){return 'mrc.ke.'+LS.getItem('mrc.last')+'.'+cur[0]}
+function leer(){try{return op.call(JSON,LS.getItem(clave()))}catch(e){return null}}
+new MutationObserver(function(){
+var h=sheet.querySelector('h4'),a=sheet.querySelectorAll('.ep');
+if(!cur||!cur.length||!h||h.textContent.indexOf('Temporada')!==0||a.length!==cur.length||a[0].dataset.nv)return;
+var k=clave(),conocidos=leer(),nuevos=0;
+[].forEach.call(a,function(b,i){b.dataset.nv=cur[i]});
+if(!conocidos){try{LS.setItem(k,JSON.stringify(cur))}catch(e){}say('🔔 Te avisaré si salen episodios nuevos de esta serie');return}
+[].forEach.call(a,function(b){if(conocidos.indexOf(b.dataset.nv)<0){nuevos++;b.classList.add('xn');var s=document.createElement('span');s.textContent='🆕 ';b.insertBefore(s,b.firstChild)}});
+if(nuevos)say('🆕 '+nuevos+(nuevos>1?' episodios nuevos':' episodio nuevo'))
+}).observe(sheet,{childList:true});
+sheet.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ep.xn');if(!b||!cur)return;
+var c=leer()||[];if(c.indexOf(b.dataset.nv)<0){c.push(b.dataset.nv);try{LS.setItem(clave(),JSON.stringify(c))}catch(x){}}b.classList.remove('xn')});
 })();
