@@ -563,4 +563,25 @@ epg(c,function(L,e2){if(!box)return;if(e2){paint(n,[{t:e2}]);return}
 if(!L.length){paint(n,[{t:'Tu proveedor no manda programación para este canal.'}]);return}
 paint(n,L.map(function(x){return{t:h(x.a)+' – '+h(x.z)+'   '+x.t,s:x.d?x.d.slice(0,140):''}}))})})};
 new MutationObserver(function(){if(vp.classList.contains('hidden')&&box){box.remove();box=null}}).observe(vp,{attributes:true,attributeFilter:['class']});
+})();;(function(){
+var LS=window.localStorage,$=function(i){return document.getElementById(i)},m=$('mini'),lt=0,lk=0;
+if(!m)return;
+function jget(k){try{return JSON.parse(LS.getItem(k))}catch(e){return null}}
+function say(s){var t=$('toast');if(!t)return;t.textContent=s;t.classList.add('show');clearTimeout(say.k);say.k=setTimeout(function(){t.classList.remove('show')},2500)}
+var st=document.createElement('style');
+st.textContent='#mini .xc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}';
+document.head.appendChild(st);
+function fila(){var d=m.querySelectorAll('.xcv');for(var i=0;i<d.length;i++)if(!d[i].classList.contains('xfav')&&!d[i].classList.contains('xnew'))return d[i];return null}
+function claves(){var id=LS.getItem('mrc.last'),o=[];if(!id)return o;var r=jget('mrc.r.'+id)||[],p=jget('mrc.p.'+id)||{};
+r.forEach(function(x){if(x&&x.t!=='live'&&p[x.k]>0&&o.length<8)o.push(x.k)});return o}
+function quita(b){var f=fila();if(!f||!f.contains(b))return;
+var bs=[].slice.call(f.querySelectorAll('.xc')),i=bs.indexOf(b),k=claves()[i],id=LS.getItem('mrc.last');
+if(k==null||!id)return;
+var p=jget('mrc.p.'+id)||{};delete p[k];try{LS.setItem('mrc.p.'+id,JSON.stringify(p))}catch(e){}
+b.remove();say('Quitado de Continuar viendo');if(!f.querySelector('.xc'))f.remove()}
+m.addEventListener('touchstart',function(e){var b=e.target.closest&&e.target.closest('.xc');if(!b)return;clearTimeout(lt);
+lt=setTimeout(function(){lk=Date.now();quita(b)},650)},{passive:true});
+['touchend','touchmove','touchcancel'].forEach(function(n){m.addEventListener(n,function(){clearTimeout(lt)},{passive:true})});
+m.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.xc'))e.preventDefault()});
+window.addEventListener('click',function(e){if(Date.now()-lk<900&&e.target.closest&&e.target.closest('.xc')){e.stopPropagation();e.preventDefault()}},true);
 })();
