@@ -438,4 +438,18 @@ history.back();
 setTimeout(function(){var m=$('mini').querySelector('button[data-a="'+a+'"]');if(m)m.click();
 setTimeout(function(){var i=$('q');if(i){i.value=q;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()}},700)},250)
 },true);
+})();;(function(){
+var $=function(i){return document.getElementById(i)};
+document.addEventListener('click',function(e){
+if(!e.target.closest('#xestr .xd .xb'))return;
+var n=0,iv=setInterval(function(){
+var i=$('q'),g=$('grid');
+if(!i||!g||++n>8){clearInterval(iv);return}
+if(n<3||g.querySelectorAll('.cm').length)return;
+var w=i.value.trim().split(/\s+/);
+if(w.length<2){clearInterval(iv);return}
+w.pop();i.value=w.join(' ');
+i.dispatchEvent(new Event('input',{bubbles:true}))
+},700)
+},true);
 })();
