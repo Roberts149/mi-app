@@ -424,4 +424,18 @@ var h=el('h4',r[0],box),row=el('div','',box,'xr');
 get(r[1]).then(function(j){(j.results||[]).slice(0,20).forEach(function(f){if(!f.poster_path)return;var p=el('button','',row,'xp');p.type='button';var im=el('img','',p);im.src='https://image.tmdb.org/t/p/w185'+f.poster_path;im.alt='';el('span',f.title||f.name,p);p.onclick=function(){ficha(f)}})}).catch(function(e){h.textContent=r[0]+' — '+e.message})})}
 window.addEventListener('popstate',function(){if(!box)return;box.remove();box=null;var f=after;after=null;if(f)setTimeout(f,80)});
 window.addEventListener('keydown',function(e){if(box&&e.key==='Escape')history.back()});
+})();;(function(){
+var $=function(i){return document.getElementById(i)},tv=false;
+if(!$('mini')||!$('tabs'))return;
+document.addEventListener('click',function(e){
+var p=e.target.closest('#xestr .xp');
+if(p){var h=p.parentNode.previousElementSibling;tv=!!h&&/Series/.test(h.textContent);return}
+var b=e.target.closest('#xestr .xd .xb');
+if(!b)return;
+e.stopPropagation();e.preventDefault();
+var h3=document.querySelector('#xestr .xd h3'),q=(h3?h3.textContent:'').split(/[:(–-]/)[0].trim(),a=tv?'series':'vod';
+history.back();
+setTimeout(function(){var m=$('mini').querySelector('button[data-a="'+a+'"]');if(m)m.click();
+setTimeout(function(){var i=$('q');if(i){i.value=q;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()}},700)},250)
+},true);
 })();
