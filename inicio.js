@@ -492,4 +492,39 @@ if(nuevos)say('🆕 '+nuevos+(nuevos>1?' episodios nuevos':' episodio nuevo'))
 }).observe(sheet,{childList:true});
 sheet.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ep.xn');if(!b||!cur)return;
 var c=leer()||[];if(c.indexOf(b.dataset.nv)<0){c.push(b.dataset.nv);try{LS.setItem(clave(),JSON.stringify(c))}catch(x){}}b.classList.remove('xn')});
+})();;(function(){
+var $=function(i){return document.getElementById(i)},pt=$('pt'),vp=$('vPlayer'),pl=$('pl'),bar=document.querySelector('#pl .bar.t'),vid=$('vid');
+if(!pt||!vp||!pl||!bar||!vid||$('xe2'))return;
+var Cap=window.Capacitor,tk=0,cur=null,cache=[],box=null,re=/^(https?:\/\/[^\/]+)\/live\/([^\/]+)\/([^\/]+)\/(\d+)\.(m3u8|ts)/;
+function ve(u){var m=re.exec(String(u||''));if(m)cur={s:m[1],u:decodeURIComponent(m[2]),p:decodeURIComponent(m[3]),id:m[4],t:Date.now()}}
+var XO=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){try{ve(u)}catch(e){}return XO.apply(this,arguments)};
+var FF=window.fetch;window.fetch=function(u){try{ve(u&&u.url||u)}catch(e){}return FF.apply(this,arguments)};
+var st=document.createElement('style');
+st.textContent='#xl2{position:fixed;left:0;right:0;bottom:0;z-index:48;max-height:70vh;overflow:auto;background:#0b2f5c;color:#fff;border-top:3px solid #ffcb45;border-radius:18px 18px 0 0;padding:14px 18px 22px}#xl2 h3{margin:0 0 8px;color:#ffcb45}#xl2 p{margin:8px 0;font-size:15px}#xl2 small{display:block;opacity:.75;font-size:13px}#xl2 button:focus{outline:4px solid #fff;box-shadow:0 0 18px #ffcb45}';
+document.head.appendChild(st);
+var lin=document.createElement('div');lin.id='xe2';lin.style.cssText='flex:1 0 100%;color:#ffe9a0;font-size:14px';bar.appendChild(lin);
+var pb=document.createElement('button');pb.type='button';pb.className='s';pb.textContent='📋 Programación';pb.style.display='none';bar.appendChild(pb);
+function h(ms){return new Date(ms).toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit',hour12:true})}
+function b64(s){try{return decodeURIComponent(escape(atob(s)))}catch(e){return s||''}}
+function http(u){var H=Cap&&Cap.Plugins&&Cap.Plugins.CapacitorHttp,f=function(){return fetch(u).then(function(r){return r.text()})};
+if(!H)return f();return H.get({url:u,responseType:'text',connectTimeout:15000,readTimeout:30000}).then(function(r){return typeof r.data==='string'?r.data:JSON.stringify(r.data)}).catch(function(){return f()})}
+function epg(c,cb){http(c.s+'/player_api.php?username='+encodeURIComponent(c.u)+'&password='+encodeURIComponent(c.p)+'&action=get_short_epg&stream_id='+c.id+'&limit=6').then(function(t){var j=JSON.parse(t),L=(j&&j.epg_listings)||[];
+cb(L.map(function(p){return{t:b64(p.title),d:b64(p.description),a:(+p.start_timestamp*1000)||Date.parse(String(p.start).replace(' ','T')),z:(+p.stop_timestamp*1000)||Date.parse(String(p.end).replace(' ','T'))}}).filter(function(p){return p.t&&p.z>Date.now()}))}).catch(function(){cb([])})}
+function reset(){tk++;cache=[];lin.textContent='';pb.style.display='none'}
+function actualiza(){var n=pt.textContent.trim();
+if(vp.classList.contains('hidden')){reset();if(box){box.remove();box=null}return}
+if(!n)return;reset();var my=tk,t0=Date.now();
+setTimeout(function(){if(my!==tk)return;try{ve(vid.currentSrc);ve(vid.src)}catch(e){}
+if(!cur||cur.t<t0)return;
+pb.style.display='';epg(cur,function(L){if(my!==tk)return;cache=L;
+if(L.length)lin.textContent='Ahora: '+L[0].t+' ('+h(L[0].a)+' a '+h(L[0].z)+')'+(L[1]?'  ·  Sigue: '+L[1].t+' '+h(L[1].a):'')})},2500)}
+pb.onclick=function(){if(box)return;box=document.createElement('section');box.id='xl2';
+var t=document.createElement('h3');t.textContent='📋 '+pt.textContent;box.appendChild(t);
+if(!cache.length){var q=document.createElement('p');q.textContent='Este canal no trae guía de programación.';box.appendChild(q)}
+cache.forEach(function(x){var p=document.createElement('p');p.textContent=h(x.a)+' – '+h(x.z)+'   '+x.t;
+if(x.d){var s=document.createElement('small');s.textContent=x.d.slice(0,140);p.appendChild(s)}box.appendChild(p)});
+var c=document.createElement('button');c.type='button';c.className='s';c.textContent='‹ Cerrar';c.onclick=function(){box.remove();box=null};box.appendChild(c);
+document.body.appendChild(box);c.focus()};
+new MutationObserver(actualiza).observe(pt,{childList:true,characterData:true,subtree:true});
+new MutationObserver(actualiza).observe(vp,{attributes:true,attributeFilter:['class']});
 })();
