@@ -19,29 +19,41 @@ public class MainActivity extends BridgeActivity {
       @JavascriptInterface
       public boolean abrir(String url) {
         try {
-          // En TV abre Nova, luego Just Player y luego VLC; en celular abre VLC
+          // Orden por defecto: en TV Nova, Just Player y VLC; en celular VLC
           boolean tv = getPackageManager().hasSystemFeature("android.software.leanback");
-          String[] apps = tv
+          String[] base = tv
               ? new String[] {"org.courville.nova", "com.brouken.player", "org.videolan.vlc"}
               : new String[] {"org.videolan.vlc"};
           Intent i = new Intent(Intent.ACTION_VIEW);
           i.setDataAndType(Uri.parse(url), "video/*");
           // Espera a que se libere la conexion antes de abrir el reproductor
           new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            boolean abrio = false;
-            for (String app : apps) {
-              try {
-                i.setPackage(app);
-                startActivity(i);
-                abrio = true;
-                break;
-              } catch (Exception e) {
-                // Si falta ese reproductor, prueba con el siguiente
+            // Lee el reproductor elegido en Listas y ajustes
+            getBridge().getWebView().evaluateJavascript("localStorage.getItem('mrc.player')", r -> {
+              String pref = r == null ? "" : r;
+              String elegido = pref.contains("nova") ? "org.courville.nova"
+                  : pref.contains("just") ? "com.brouken.player"
+                  : pref.contains("vlc") ? "org.videolan.vlc" : "";
+              java.util.ArrayList<String> lista = new java.util.ArrayList<>();
+              if (!elegido.isEmpty()) lista.add(elegido);
+              for (String app : base) {
+                if (!lista.contains(app)) lista.add(app);
               }
-            }
-            if (!abrio) {
-              aviso("Instala Nova Video Player o VLC para ver esta pelicula.");
-            }
+              boolean abrio = false;
+              for (String app : lista) {
+                try {
+                  i.setPackage(app);
+                  startActivity(i);
+                  abrio = true;
+                  break;
+                } catch (Exception e) {
+                  // Si falta ese reproductor, prueba con el siguiente
+                }
+              }
+              if (!abrio) {
+                aviso("Instala Nova Video Player o VLC para ver esta pelicula.");
+              }
+            });
           }, 2500);
           return true;
         } catch (Exception e) {
