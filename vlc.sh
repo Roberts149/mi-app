@@ -29,8 +29,16 @@ public class MainActivity extends BridgeActivity {
           // Espera a que se libere la conexion antes de abrir el reproductor
           new Handler(Looper.getMainLooper()).postDelayed(() -> {
             // Lee el reproductor elegido en Listas y ajustes
-            getBridge().getWebView().evaluateJavascript("localStorage.getItem('mrc.player')", r -> {
-              String pref = r == null ? "" : r;
+            getBridge().getWebView().evaluateJavascript("(localStorage.getItem('mrc.player')||'')+'|'+(localStorage.getItem('mrc.xpos')||'')", r -> {
+              String s = r == null ? "" : r.replace('"', ' ').trim();
+              int k = s.indexOf('|');
+              String pref = k >= 0 ? s.substring(0, k) : s;
+              long ms = 0;
+              try {
+                ms = k >= 0 ? Long.parseLong(s.substring(k + 1).trim()) : 0;
+              } catch (Exception ex) {
+                ms = 0;
+              }
               String elegido = pref.contains("nova") ? "org.courville.nova"
                   : pref.contains("just") ? "com.brouken.player"
                   : pref.contains("vlc") ? "org.videolan.vlc" : "";
@@ -43,6 +51,11 @@ public class MainActivity extends BridgeActivity {
               for (String app : lista) {
                 try {
                   i.setPackage(app);
+                  i.removeExtra("position");
+                  if (ms > 0) {
+                    if (app.equals("com.brouken.player")) i.putExtra("position", (int) ms);
+                    else i.putExtra("position", ms);
+                  }
                   startActivity(i);
                   abrio = true;
                   break;
