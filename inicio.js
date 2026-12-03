@@ -673,3 +673,16 @@ window.addEventListener('click',function(e){var q=e.target.closest&&e.target.clo
 var b=q.parentNode&&q.parentNode.querySelector('b');if(!b)return;var n=b.textContent,o=ext();
 Object.keys(o).forEach(function(k){if(o[k].n===n)delete o[k]});save(o)},true);
 })();
+;(function(){
+var LS=window.localStorage,$=function(i){return document.getElementById(i)},add=$('add');
+if(!add||$('xrep'))return;
+var O=[['auto','Automático'],['nova','Nova'],['just','Just Player'],['vlc','VLC']];
+function cur(){var v=LS.getItem('mrc.player')||'auto',i;for(i=0;i<O.length;i++)if(O[i][0]===v)return i;return 0}
+function say(s){var t=$('toast');if(!t)return;t.textContent=s;t.classList.add('show');clearTimeout(say.k);say.k=setTimeout(function(){t.classList.remove('show')},3000)}
+var b=document.createElement('button');b.id='xrep';b.type='button';b.className='s';
+function lab(){b.textContent='📺 Reproductor: '+O[cur()][1]}
+b.onclick=function(){var n=(cur()+1)%O.length;try{LS.setItem('mrc.player',O[n][0])}catch(e){}lab();
+say('Reproductor: '+O[n][1]+(n===0?' (TV: Nova, Just Player, VLC · cel: VLC)':' (si no está instalado, usa otro)'))};
+lab();add.parentNode.appendChild(b);
+})();
+
