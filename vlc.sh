@@ -19,25 +19,28 @@ public class MainActivity extends BridgeActivity {
       @JavascriptInterface
       public boolean abrir(String url) {
         try {
-          // En TV abre Just Player; en celular abre VLC
+          // En TV abre Nova, luego Just Player y luego VLC; en celular abre VLC
           boolean tv = getPackageManager().hasSystemFeature("android.software.leanback");
-          String app = tv ? "com.brouken.player" : "org.videolan.vlc";
-          String nombre = tv ? "Just Player" : "VLC";
+          String[] apps = tv
+              ? new String[] {"org.courville.nova", "com.brouken.player", "org.videolan.vlc"}
+              : new String[] {"org.videolan.vlc"};
           Intent i = new Intent(Intent.ACTION_VIEW);
           i.setDataAndType(Uri.parse(url), "video/*");
-          i.setPackage(app);
           // Espera a que se libere la conexion antes de abrir el reproductor
           new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            try {
-              startActivity(i);
-            } catch (Exception e) {
-              // Si falta Just Player, intenta con VLC
+            boolean abrio = false;
+            for (String app : apps) {
               try {
-                i.setPackage("org.videolan.vlc");
+                i.setPackage(app);
                 startActivity(i);
-              } catch (Exception sinVlc) {
-                aviso("Instala " + nombre + " o VLC para ver esta pelicula.");
+                abrio = true;
+                break;
+              } catch (Exception e) {
+                // Si falta ese reproductor, prueba con el siguiente
               }
+            }
+            if (!abrio) {
+              aviso("Instala Nova Video Player o VLC para ver esta pelicula.");
             }
           }, 2500);
           return true;
