@@ -717,5 +717,21 @@ C[o.sid]={t:Date.now(),x:x};if(x)pon(o.c,x)}).catch(function(){C[o.sid]={t:Date.
 new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(ahora,400)}).observe(m,{childList:true,subtree:true});
 ahora();
 })();
+;(function(){
+var LS=window.localStorage;
+function jget(k,d){try{return JSON.parse(LS.getItem(k))||d}catch(e){return d}}
+document.addEventListener('click',function(e){
+if(!e.target.closest||!e.target.closest('#bvlc'))return;
+try{
+LS.removeItem('mrc.xpos');
+var id=LS.getItem('mrc.last');if(!id)return;
+var x=(jget('mrc.r.'+id,[]))[0];if(!x||x.t==='live')return;
+var a=jget('mrc.p.xext',{})[x.k];
+if(!a||a.b<2||(a.d&&a.b>=a.d-3))return;
+LS.setItem('mrc.xpos',String(Math.max(0,Math.round((a.b*60-15)*1000))));
+}catch(err){}
+},true);
+})();
+
 
 
