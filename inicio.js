@@ -881,7 +881,7 @@ window.addEventListener('popstate',function(){if(!box)return;box.remove();box=nu
 window.addEventListener */
 function paises(){panel('🌎 Canales por país',function(b){var p=el('p','Cargando…',b,'xi');live(function(L){
 if(!L||!L.length){p.textContent='Entra primero a TV en vivo para cargar tus canales.';return}
-var G={};L.forEach(function(x){var k=pais(x.n);(G[k]=G[k]||[]).push(x)});
+var G={};L.forEach(function(x){var k=pais(x.n),c;if(k==='OTROS'){c=String(CN[x.g]||'').replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ0-9 ]+/g,' ').replace(/\s+/g,' ').trim().toUpperCase();if(c)k=c}(G[k]=G[k]||[]).push(x)});
 Object.keys(G).forEach(function(k){if(k!=='OTROS'&&G[k].length<3){G.OTROS=(G.OTROS||[]).concat(G[k]);delete G[k]}});var K=Object.keys(G).sort(function(a,c){return(a==='OTROS')-(c==='OTROS')||G[c].length-G[a].length}),cur='';
 p.textContent='Toca un grupo:';var w=el('div','',b,'xw'),inp=el('input','',b),out=el('div','',b);inp.placeholder='Buscar canal…';inp.style.display='none';
 function lista(){out.textContent='';var q=inp.value.toLowerCase().trim(),A=G[cur].filter(function(x){return !q||limp(x.n).toLowerCase().indexOf(q)>=0});
