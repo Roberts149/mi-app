@@ -834,6 +834,36 @@ var F=jget('mrc.f.'+id,[]).filter(function(x){return x&&x.t==='live'}).slice(0,5
 if(F.length){p.className='xcan';p.textContent=F.join('\n')}}
 new MutationObserver(function(){var b=$('xmx');if(!b||b.dataset.lp)return;b.dataset.lp='1';limpia(b)}).observe(document.body,{childList:true});
 })();
+;(function(){
+var LS=window.localStorage,$=function(i){return document.getElementById(i)},box=null;
+if($('xhi-st'))return;
+var st=document.createElement('style');st.id='xhi-st';
+st.textContent='#xhi{position:fixed;inset:0;z-index:47;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 5vw 28px;background:linear-gradient(160deg,#1c62ad,#0b2f5c);color:#fff;font-family:Oswald,Arial,sans-serif}#xhi h2{margin:0 0 6px;color:#ffcb45;font-size:28px}#xhi .xs{font-size:17px;margin:8px 0 14px;line-height:1.4}#xhi .xk{background:#0f427dcc;border:2px solid #ffcb4588;border-radius:14px;padding:10px 14px;margin:10px 0}#xhi .xk b{display:block;color:#ffcb45;font-size:20px;margin-bottom:2px}#xhi .xk span{font-size:16px;line-height:1.4}#xhi .xo{display:block;width:100%;max-width:420px;margin:10px auto;padding:14px;border:0;border-radius:14px;background:#ffcb45;color:#0d3566;font-size:19px;font-weight:700}#xhi .xo.xg{background:#0f427d;color:#fff;border:2px solid #ffcb4588}#xhi button:focus{outline:4px solid #fff;box-shadow:0 0 18px #ffcb45}';
+document.head.appendChild(st);
+function jget(k,d){try{return JSON.parse(LS.getItem(k))||d}catch(e){return d}}
+function el(t,x,p,c){var e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;if(p)p.appendChild(e);return e}
+function cerrar(){if(box){box.remove();box=null}try{LS.setItem('mrc.hi','1')}catch(e){}}
+function mostrar(){if(box)return;
+box=el('section','',document.body);box.id='xhi';
+el('h2','👋 ¡Bienvenido a MRCASCADAS IPTV!',box);
+el('p','Tu entretenimiento sin límites. Para empezar, sigue estos pasos:',box,'xs');
+[['1️⃣ Agrega tu lista','Necesitas una lista IPTV de tu proveedor (Xtream o M3U). Toca "Agregar mi lista" y escribe los datos que te dio.'],
+['2️⃣ Instala un reproductor','Para películas y series: en la TV instala Nova Video Player (o Just Player) y en el celular VLC. Los canales en vivo se ven dentro de la app.'],
+['3️⃣ Clave TMDB (opcional)','Activa sinopsis, pósters, Tendencias y Sorpréndeme. Es gratis: crea una cuenta en themoviedb.org, ve a Ajustes, API, y pega tu clave en Listas y ajustes, 🎬 Clave TMDB.'],
+['4️⃣ Hazla tuya','Perfiles, control parental con PIN, favoritos y tu resumen. Cambia el reproductor en 📺 Reproductor.']].forEach(function(s){var c=el('div','',box,'xk');el('b',s[0],c);el('span',s[1],c)});
+el('p','Tu lista es personal: no la compartas, porque tu proveedor puede limitar cuántos aparatos la usan a la vez.',box,'xs');
+var a=el('button','➕ Agregar mi lista',box,'xo'),t=el('button','🎬 Abrir TMDB',box,'xo xg'),k=el('button','Entendido',box,'xo xg');
+a.type=t.type=k.type='button';
+a.onclick=function(){cerrar();var b=$('add');if(b)setTimeout(function(){b.click()},150)};
+t.onclick=function(){location.href='https://www.themoviedb.org/settings/api'};
+k.onclick=cerrar;a.focus()}
+window.addEventListener('keydown',function(e){if(box&&e.key==='Escape')cerrar()});
+var ad=$('add');
+if(ad&&ad.parentNode){var g=el('button','👋 Guía de inicio',ad.parentNode,'s');g.id='xhg';g.type='button';g.onclick=mostrar}
+var l=jget('mrc.s',[]);
+if(!LS.getItem('mrc.hi')&&!(Array.isArray(l)&&l.length)){var n=0,iv=setInterval(function(){if(++n>40){clearInterval(iv);return}if($('intro'))return;clearInterval(iv);setTimeout(mostrar,500)},500)}
+})();
+
 
 
 
