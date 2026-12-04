@@ -878,7 +878,7 @@ var CN={};function live(cb){var id=LS.getItem('mrc.last');if(!id||!window.indexe
 function llevar(x){var t=m.querySelector('.mt[data-a="live"]');if(!t)return;t.click();setTimeout(function(){var q=$('q');q.value=x.n;q.dispatchEvent(new Event('input',{bubbles:true}));var n=0,iv=setInterval(function(){var c=[].filter.call($('grid').querySelectorAll('.cm'),function(b){var s=b.querySelector('span');return s&&s.textContent.trim()===String(x.n).trim()})[0];if(c){clearInterval(iv);c.click()}else if(++n>25)clearInterval(iv)},150)},350)}
 function panel(tit,fn){if(box)return;box=el('section','',document.body);box.id='xpm';var t=el('div','',box,'xt'),v=el('button','‹ Volver',t,'xb');v.type='button';v.onclick=function(){history.back()};el('h2',tit,t);var b=el('div','',box);history.pushState({v:'browse',xe:1},'');v.focus();fn(b)}
 window.addEventListener('popstate',function(){if(!box)return;box.remove();box=null;var f=after;after=null;if(f)setTimeout(f,80)});
-window.addEventListener */
+window.addEventListener('keydown',function(e){if(box&&e.key==='Escape')history.back()});
 function paises(){panel('🌎 Canales por país',function(b){var p=el('p','Cargando…',b,'xi');live(function(L){
 if(!L||!L.length){p.textContent='Entra primero a TV en vivo para cargar tus canales.';return}
 var G={};L.forEach(function(x){var k=pais(x.n),c;if(k==='OTROS'){c=String(CN[x.g]||'').replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ0-9 ]+/g,' ').replace(/\s+/g,' ').trim().toUpperCase();if(c)k=c}(G[k]=G[k]||[]).push(x)});
