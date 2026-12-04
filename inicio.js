@@ -1084,6 +1084,22 @@ document.head.appendChild(st);
 function oc(){[].forEach.call(bar.querySelectorAll('button'),function(b){if(b.textContent.indexOf('🔁')>=0)b.classList.add('xoc')})}
 oc();new MutationObserver(oc).observe(bar,{childList:true});
 })();
+;(function(){
+var last='',re=/^https?:\/\/[^\/]+\/live\/[^\/]+\/[^\/]+\/\d+\.(m3u8|ts)/;
+function ve(u){u=String(u||'');if(re.test(u))last=u}
+var XO=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){try{ve(u)}catch(e){}return XO.apply(this,arguments)};
+var FF=window.fetch;window.fetch=function(u){try{ve(u&&u.url||u)}catch(e){}return FF.apply(this,arguments)};
+document.addEventListener('click',function(e){
+var b=e.target.closest&&e.target.closest('#bvlc');if(!b)return;
+var v=document.getElementById('vid'),u=v&&(v.currentSrc||v.src);
+if(/^https?:/i.test(u))return;
+var h=window.__xh,r=last||(h&&h.url);
+if(!/^https?:/i.test(r||''))return;
+e.stopImmediatePropagation();e.preventDefault();
+var px=document.getElementById('px');if(px)px.click();
+setTimeout(function(){var ok=false;try{ok=window.MrcVlc&&window.MrcVlc.abrir(r)}catch(x){}if(!ok)alert('No se pudo abrir VLC')},600);
+},true);
+})();
 
 
 
