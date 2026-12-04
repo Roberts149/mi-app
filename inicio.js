@@ -1084,6 +1084,16 @@ document.head.appendChild(st);
 function oc(){[].forEach.call(bar.querySelectorAll('button'),function(b){if(b.textContent.indexOf('🔁')>=0)b.classList.add('xoc')})}
 oc();new MutationObserver(oc).observe(bar,{childList:true});
 })();
+;(function(){
+var $=function(i){return document.getElementById(i)},pm=$('pm'),v=$('vid'),vp=$('vPlayer'),tm=0;
+if(!pm||!v||!vp||!$('pt'))return;
+function fallo(){return(pm.textContent||'').indexOf('No se pudo reproducir')===0}
+new MutationObserver(function(){clearTimeout(tm);if(!fallo())return;
+if(/\/(movie|series)\/|\.(mp4|mkv|avi)(\?|$)/i.test(v.currentSrc||v.src||''))return;
+var n=$('pt').textContent,to=$('toast');if(to){to.textContent='Abriendo en VLC…';to.classList.add('show')}
+tm=setTimeout(function(){if(to)to.classList.remove('show');var b=$('bvlc');if(b&&fallo()&&!vp.classList.contains('hidden')&&$('pt').textContent===n)b.click()},3000)
+}).observe(pm,{childList:true,characterData:true,subtree:true});
+})();
 
 
 
