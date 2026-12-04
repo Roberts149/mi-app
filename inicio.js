@@ -945,6 +945,13 @@ if(!(s.textContent==='▶ En VLC'||s.textContent.indexOf('▶ ~')===0))return;
 s.textContent='✓ Vista';c.classList.add('xvista')})}
 new MutationObserver(marca).observe(m,{childList:true,subtree:true});marca();
 })();
+;(function(){
+var $=function(i){return document.getElementById(i)},m=$('mini');
+if(!m||m.dataset.xcl)return;m.dataset.xcl='1';
+function limp(s){var t=String(s||''),i;for(i=0;i<2;i++)t=t.replace(/^\s*[^|]{1,22}\|\s*/,'');t=t.replace(/\b(?:CASTELLANO|LATINO|DUAL)\b/gi,' ').replace(/\s+/g,' ').trim();return t||String(s||'').trim()}
+function lim(){[].forEach.call(m.querySelectorAll('.xfav .xc b,.xnew .xc b'),function(b){var x=b.textContent,t=limp(x);if(t!==x)b.textContent=t})}
+new MutationObserver(lim).observe(m,{childList:true,subtree:true});lim();
+})();
 
 
 
