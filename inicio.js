@@ -1076,6 +1076,14 @@ document.body.appendChild(box);ver();f.focus()}
 pb.onclick=abrir;
 new MutationObserver(function(){if(vp.classList.contains('hidden'))cerrar()}).observe(vp,{attributes:true,attributeFilter:['class']});
 })();
+;(function(){
+var bar=document.querySelector('#pl .bar.t');
+if(!bar)return;
+var st=document.createElement('style');st.textContent='.xoc{display:none!important}';
+document.head.appendChild(st);
+function oc(){[].forEach.call(bar.querySelectorAll('button'),function(b){if(b.textContent.indexOf('🔁')>=0)b.classList.add('xoc')})}
+oc();new MutationObserver(oc).observe(bar,{childList:true});
+})();
 
 
 
