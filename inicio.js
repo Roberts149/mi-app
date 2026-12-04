@@ -952,6 +952,41 @@ function limp(s){var t=String(s||''),i;for(i=0;i<2;i++)t=t.replace(/^\s*[^|]{1,2
 function lim(){[].forEach.call(m.querySelectorAll('.xfav .xc b,.xnew .xc b'),function(b){var x=b.textContent,t=limp(x);if(t!==x)b.textContent=t})}
 new MutationObserver(lim).observe(m,{childList:true,subtree:true});lim();
 })();
+;(function(){
+var LS=window.localStorage,$=function(i){return document.getElementById(i)},m=$('mini'),vp=$('vPlayer'),pt=$('pt'),vid=$('vid'),vb=$('vBrowse'),bar=document.querySelector('#pl .bar.t');
+if(!m||!vp||!pt||!vid||!vb||!bar||m.dataset.xr3)return;m.dataset.xr3='1';
+function jget(k,d){try{return JSON.parse(LS.getItem(k))||d}catch(e){return d}}
+function say(s){var t=$('toast');if(!t)return;t.textContent=s;t.classList.add('show');clearTimeout(say.k);say.k=setTimeout(function(){t.classList.remove('show')},2500)}
+function limp(s){var t=String(s||''),i;for(i=0;i<2;i++)t=t.replace(/^\s*[^|]{1,22}\|\s*/,'');t=t.replace(/\b(?:CASTELLANO|LATINO|DUAL)\b/gi,' ').replace(/\s+/g,' ').trim();return t||String(s||'').trim()}
+function llevar(x){var t=m.querySelector('.mt[data-a="live"]');if(!t)return;t.click();setTimeout(function(){var q=$('q');q.value=x.n;q.dispatchEvent(new Event('input',{bubbles:true}));var n=0,iv=setInterval(function(){var c=[].filter.call($('grid').querySelectorAll('.cm'),function(b){var s=b.querySelector('span');return s&&s.textContent.trim()===String(x.n).trim()})[0];if(c){clearInterval(iv);c.click()}else if(++n>25)clearInterval(iv)},150)},350)}
+function ve(x){var p=$('px');if(p&&!vp.classList.contains('hidden'))p.click();setTimeout(function(){llevar(x)},450)}
+var st=document.createElement('style');
+st.textContent='#mini .xrc{padding:12px 16px 0}#mini .xrc h2{margin:0 0 8px;font-size:18px;color:#ffcb45;text-transform:uppercase}#xnum{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));right:16px;z-index:60;background:#0f427d;color:#fff;border:2px solid #ffcb45;border-radius:14px;padding:10px 16px;font-size:26px;font-weight:700;max-width:70vw}';
+document.head.appendChild(st);
+function recientes(){var o=m.querySelector('.xrc');if(o)o.remove();
+if(!/mnu/.test(vb.className))return;
+var id=LS.getItem('mrc.last'),L=id?jget('mrc.r.'+id,[]).filter(function(x){return x&&x.t==='live'}).slice(0,8):[];
+if(!L.length)return;
+var d=document.createElement('div'),h=document.createElement('h2'),row=document.createElement('div');d.className='xrc';row.className='xrow';h.textContent='📡 Canales recientes';d.appendChild(h);d.appendChild(row);
+L.forEach(function(x){var b=document.createElement('button'),n=document.createElement('b');b.type='button';b.className='xc';
+if(x.l){var im=new Image();im.referrerPolicy='no-referrer';im.className='lg';im.onerror=function(){im.remove()};im.src=x.l;b.appendChild(im)}
+n.textContent=limp(x.n);b.appendChild(n);b.onclick=function(e){e.stopPropagation();llevar(x)};row.appendChild(b)});
+m.insertBefore(d,m.querySelector('.mm'))}
+new MutationObserver(recientes).observe(vb,{attributes:true,attributeFilter:['class']});recientes();
+var prev='',cur='',pb=document.createElement('button');pb.type='button';pb.className='s';pb.textContent='🔁 Anterior';bar.appendChild(pb);
+pb.onclick=function(){if(!prev){say('Aún no hay canal anterior');return}ve({n:prev,t:'live'})};
+new MutationObserver(function(){var n=pt.textContent.trim();if(!n)return;setTimeout(function(){if(vp.classList.contains('hidden')||n===cur||!/\/live\//.test(String(vid.currentSrc||vid.src||'')))return;prev=cur;cur=n},1500)}).observe(pt,{childList:true,characterData:true,subtree:true});
+var num='',nt=0,box=null;
+function fav(){var id=LS.getItem('mrc.last');return id?jget('mrc.f.'+id,[]).filter(function(x){return x&&x.t==='live'}):[]}
+function fin(){clearTimeout(nt);var n=parseInt(num,10),x=fav()[n-1];num='';if(box){box.remove();box=null}
+if(!n)return;if(!x){say('No hay canal '+n+' en tus favoritos');return}ve(x)}
+window.addEventListener('keydown',function(e){var md=$('modal');if(vp.classList.contains('hidden')||$('intro')||(md&&!md.classList.contains('hidden'))||!/^[0-9]$/.test(e.key))return;
+var t=e.target;if(t&&/INPUT|TEXTAREA/.test(t.tagName))return;
+e.preventDefault();e.stopImmediatePropagation();num=(num+e.key).slice(0,3);
+if(!box){box=document.createElement('div');box.id='xnum';document.body.appendChild(box)}
+var x=fav()[parseInt(num,10)-1];box.textContent=num+(x?' · '+limp(x.n):' · —');
+clearTimeout(nt);nt=setTimeout(fin,1600)},true);
+})();
 
 
 
