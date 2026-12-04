@@ -931,6 +931,20 @@ var bt=document.querySelector('#pl .bar.t');
 function dup(){if(bt)[].forEach.call(bt.querySelectorAll('button'),function(b){if(/Programaci/.test(b.textContent))b.classList.add('xhide')})}
 dup();if(bt)new MutationObserver(dup).observe(bt,{childList:true});
 })();
+;(function(){
+var LS=window.localStorage,$=function(i){return document.getElementById(i)},m=$('mini');
+if(!m||$('xvs-st'))return;
+var st=document.createElement('style');st.id='xvs-st';
+st.textContent='#mini .xc.xvista{opacity:.6}';
+document.head.appendChild(st);
+function ext(){try{return JSON.parse(LS.getItem('mrc.p.xext'))||{}}catch(e){return {}}}
+function marca(){var o=ext(),by={};Object.keys(o).forEach(function(k){by[o[k].n]=o[k]});
+[].forEach.call(m.querySelectorAll('.xc'),function(c){var s=c.querySelector('small'),b=c.querySelector('b');if(!s||!b)return;var a=by[b.textContent];
+if(!a||!a.d||a.b<a.d-3||s.textContent==='✓ Vista')return;
+if(!(s.textContent==='▶ En VLC'||s.textContent.indexOf('▶ ~')===0))return;
+s.textContent='✓ Vista';c.classList.add('xvista')})}
+new MutationObserver(marca).observe(m,{childList:true,subtree:true});marca();
+})();
 
 
 
