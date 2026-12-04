@@ -1,4 +1,4 @@
-con;(function(){
+;(function(){
 var $=function(i){return document.getElementById(i)},vh=$('vHome'),vb=$('vBrowse'),tabs=$('tabs');
 if(!vh||!vb||!tabs||$('mini'))return;
 var I={home:'M3 11 12 3l9 8M5 10v10h14V10',tv:'M3 7h18v13H3zM8 2l4 5 4-5M10 11l5 3-5 3z',film:'M3 4h18v16H3zM7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4',series:'M6 8h15v12H6zM3 16V4h14',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l4 2',heart:'M12 20S3 15 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.5C21 15 12 20 12 20z',search:'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM15 15l6 6',layers:'M12 3 2 8l10 5 10-5zM2 13l10 5 10-5',add:'M3 6h13M3 11h13M3 16h7M18 13v8M14 17h8',gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7v.1'};
