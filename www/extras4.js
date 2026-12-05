@@ -38,7 +38,7 @@ function banner(){var l=cards(),i=curIdx(l);if(i<0||!plOn())return;
 var b=ban.querySelector('.xlg');b.textContent='';b.style.backgroundImage='';lg(b,l[i]);
 ban.querySelector('b').textContent=name(l[i]);ban.classList.add('on');clearTimeout(banner.k);banner.k=setTimeout(function(){ban.classList.remove('on')},3000)}
 new MutationObserver(function(){setTimeout(banner,300)}).observe($('pt'),{childList:true,characterData:true,subtree:true});
-lo
+
 /* Secuencia de canales */
 function go(d){var l=cards();if(!l.length)return;var i=curIdx(l);i=i<0?0:(i+d+l.length)%l.length;l[i].click()}
 
