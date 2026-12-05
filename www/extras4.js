@@ -18,7 +18,7 @@ document.head.appendChild(st);
 function cards(){return [].filter.call(grid.children,function(c){return c.classList.contains('card')})}
 function name(c){var s=c.querySelector('.cm span');return (s?s.textContent:c.textContent).trim().slice(0,60)}
 function logo(c){var m=c.querySelector('img');return m?(m.currentSrc||m.src||''):''}
-function lg(el,c){var u=logo(c);if(u)el.style.backgroundImage='url("'+u.replace(/"/g,'%22')+'")';else el.textContent=name(c).charAt(0).toUpperCase()}
+function lg(el,c){var u=logo(c);el.textContent=name(c).charAt(0).toUpperCase();if(u){var im=new Image();im.onload=function(){el.textContent='';el.style.backgroundImage='url("'+u.replace(/"/g,'%22')+'")'};im.src=u}}
 function plOn(){var r=pl.getBoundingClientRect(),cs=getComputedStyle(pl);return r.width>0&&cs.display!=='none'&&cs.visibility!=='hidden'&&!pl.classList.contains('hidden')}
 function live(){return v.duration===Infinity||isNaN(v.duration)}
 function curIdx(l){var t=($('pt').textContent||'').trim();for(var i=0;i<l.length;i++)if(name(l[i])===t)return i;return -1}
@@ -38,7 +38,7 @@ function banner(){var l=cards(),i=curIdx(l);if(i<0||!plOn())return;
 var b=ban.querySelector('.xlg');b.textContent='';b.style.backgroundImage='';lg(b,l[i]);
 ban.querySelector('b').textContent=name(l[i]);ban.classList.add('on');clearTimeout(banner.k);banner.k=setTimeout(function(){ban.classList.remove('on')},3000)}
 new MutationObserver(function(){setTimeout(banner,300)}).observe($('pt'),{childList:true,characterData:true,subtree:true});
-
+lo
 /* Secuencia de canales */
 function go(d){var l=cards();if(!l.length)return;var i=curIdx(l);i=i<0?0:(i+d+l.length)%l.length;l[i].click()}
 
