@@ -115,7 +115,8 @@ EOF
 # Nuevo inicio
 W=android/app/src/main/assets/public
 cp inicio.js cascada.jpg "$W/"
-sed -i 's#<script src="extras3.js"></script>#&<script src="inicio.js"></script>#' "$W/index.html"
+sed -i 's#<script src="extras3.js"></script>#&<script src="inicio.js"></script><script src="extras4.js"></script>#' "$W/index.html"
+[ -f www/extras4.js ] && cp www/extras4.js "$W/" || true
 grep -q 'inicio.js' "$W/index.html"
 
 # Firma fija: se crea una sola vez y se guarda cifrada en firma.enc
