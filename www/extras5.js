@@ -31,6 +31,7 @@ var q=document.createElement('input');q.id='xq';q.placeholder='Escribe el nombre
 s.insertBefore(sb,h.nextSibling);s.insertBefore(q,sb.nextSibling);
                     var pp=document.createElement('button');pp.className='xs';pp.textContent='🌎 Por país';pp.onclick=function(){close();var a=$('xpa');if(a)a.click()};s.insertBefore(pp,sb);
 if(!$('xpmz')){var zs=document.createElement('style');zs.id='xpmz';zs.textContent='#xpm{z-index:99997!important}';document.head.appendChild(zs)}
+pp.onclick=function(){var G={};cards().forEach(function(c){var m=/^\s*([^|]{1,22})\|/.exec(name(c)),k=m?m[1].trim().toUpperCase():'OTROS';(G[k]=G[k]||[]).push(c)});var wipe=function(){[].forEach.call(s.querySelectorAll('button:not(.xs),.xh'),function(e){e.remove()})};wipe();Object.keys(G).sort(function(a,b){return G[b].length-G[a].length}).forEach(function(k){var b=document.createElement('button');b.className='xr';b.textContent='🌎 '+k+' ('+G[k].length+')';b.onclick=function(){wipe();G[k].slice(0,60).forEach(function(c){s.appendChild(row(c,'xr'))})};s.appendChild(b)});var f=s.querySelector('button.xr');if(f)f.focus()};                
 var ref=q.nextSibling,fl=cards().filter(isFav).slice(0,15);
 if(fl.length){var a=document.createElement('div');a.className='xh';a.textContent='⭐ FAVORITOS';s.insertBefore(a,ref);
 fl.forEach(function(c){s.insertBefore(row(c,'xf'),ref)});
