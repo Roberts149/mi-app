@@ -40,4 +40,6 @@ if(!t){setTimeout(function(){close();var bs=document.querySelectorAll('#pl .bar.
 cards().filter(function(c){return name(c).toLowerCase().indexOf(t)>=0}).slice(0,60).forEach(function(c){s.appendChild(row(c,'xr'))})}}
 new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.id==='xp')enhance(n)})})}).observe(document.body,{childList:true});
 window.addEventListener('keydown',function(e){var q=$('xq');if(!q||e.target!==q)return;e.stopPropagation();if(e.keyCode===13){e.preventDefault();q.blur();var r=document.querySelector('#xp button.xr');if(r)r.focus()}},true);
+var plx=$('pl');
+setInterval(function(){var p=$('xp');if(!p)return;var r=plx?plx.getBoundingClientRect():null,cs=plx?getComputedStyle(plx):null;if(!plx||r.width===0||cs.display==='none'||cs.visibility==='hidden'||plx.classList.contains('hidden'))p.remove()},700);
 })();
