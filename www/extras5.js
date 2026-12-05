@@ -1,0 +1,43 @@
+;(function(){
+var $=function(i){return document.getElementById(i)},LS=window.localStorage,v=$('vid'),grid=$('grid');
+if(!v||!grid)return;
+var st=document.createElement('style');
+st.textContent='#xq{display:none;width:100%;box-sizing:border-box;margin:4px 0 8px;padding:10px;font-size:16px;border-radius:10px;border:1px solid #d4af37;background:#000;color:#fff}#xp .xh{color:#d4af37;font-size:12px;font-weight:700;margin:10px 6px 4px}';
+document.head.appendChild(st);
+function cards(){return [].filter.call(grid.children,function(c){return c.classList.contains('card')})}
+function name(c){var s=c.querySelector('.cm span');return (s?s.textContent:c.textContent).trim().slice(0,60)}
+function live(){return v.duration===Infinity||isNaN(v.duration)}
+function lk(){return 'mrc.lastch.'+(LS.getItem('mrc.last')||'')}
+function pt(){return ($('pt').textContent||'').trim()}
+
+/* Último canal */
+v.addEventListener('playing',function(){if(live()){var n=pt();if(n)try{LS.setItem(lk(),n)}catch(e){}}});
+var done=false,t0=Date.now();
+function resume(){if(done)return;if(Date.now()-t0>25000||v.currentSrc||LS.getItem('mrc.xresume')==='0'){done=true;return}
+var n=LS.getItem(lk());if(!n)return;var l=cards();
+for(var i=0;i<l.length;i++)if(name(l[i])===n){done=true;l[i].click();return}}
+new MutationObserver(function(){setTimeout(resume,400)}).observe(grid,{childList:true});
+setTimeout(resume,1500);
+
+/* Panel: buscar y favoritos */
+function close(){var e=$('xp');if(e)e.remove()}
+function isFav(c){var e=c.querySelectorAll('*');for(var i=0;i<e.length;i++)if(!e[i].children.length&&e[i].textContent.trim()==='★')return true;return false}
+function lg(el,c){var m=c.querySelector('img'),u=m?(m.currentSrc||m.src||''):'';el.textContent=name(c).charAt(0).toUpperCase();if(u&&/^(https?:|data:image)/i.test(u)){var im=new Image();im.onload=function(){if(im.naturalWidth>16&&im.naturalHeight>16){el.textContent='';el.style.backgroundImage='url("'+u.replace(/"/g,'%22')+'")'}};im.src=u}}
+function row(c,cls){var b=document.createElement('button'),g=document.createElement('div'),t=document.createElement('span');g.className='xlg';lg(g,c);t.textContent=name(c);b.appendChild(g);b.appendChild(t);if(cls)b.className=cls;b.onclick=function(){close();c.click()};return b}
+function enhance(o){var s=o.querySelector('.l');if(!s||s.__x)return;s.__x=1;
+var h=s.querySelector('h3');if(!h)return;
+var sb=document.createElement('button');sb.className='xs';sb.textContent='🔍 Buscar canal';
+var q=document.createElement('input');q.id='xq';q.placeholder='Escribe el nombre…';
+s.insertBefore(sb,h.nextSibling);s.insertBefore(q,sb.nextSibling);
+var ref=q.nextSibling,fl=cards().filter(isFav).slice(0,15);
+if(fl.length){var a=document.createElement('div');a.className='xh';a.textContent='⭐ FAVORITOS';s.insertBefore(a,ref);
+fl.forEach(function(c){s.insertBefore(row(c,'xf'),ref)});
+var z=document.createElement('div');z.className='xh';z.textContent='TODOS';s.insertBefore(z,ref)}
+sb.onclick=function(){q.style.display='block';q.focus()};
+q.oninput=function(){var t=q.value.trim().toLowerCase();
+[].forEach.call(s.querySelectorAll('button:not(.xs),.xh'),function(e){e.remove()});
+if(!t){setTimeout(function(){close();var bs=document.querySelectorAll('#pl .bar.b button');for(var i=0;i<bs.length;i++)if(/Canales/.test(bs[i].textContent)){bs[i].click();break}},50);return}
+cards().filter(function(c){return name(c).toLowerCase().indexOf(t)>=0}).slice(0,60).forEach(function(c){s.appendChild(row(c,'xr'))})}}
+new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.id==='xp')enhance(n)})})}).observe(document.body,{childList:true});
+window.addEventListener('keydown',function(e){var q=$('xq');if(!q||e.target!==q)return;e.stopPropagation();if(e.keyCode===13){e.preventDefault();q.blur();var r=document.querySelector('#xp button.xr');if(r)r.focus()}},true);
+})();
