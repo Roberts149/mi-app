@@ -11,7 +11,7 @@ st.textContent='.card.xhid{display:none!important}'
 +'#xp{position:fixed;left:0;top:0;right:0;bottom:0;z-index:99998;background:rgba(0,0,0,.55)}'
 +'#xp .l{width:min(420px,82%);height:100%;background:rgba(8,12,24,.97);border-right:2px solid #d4af37;overflow:auto;padding:8px;box-sizing:border-box}'
 +'#xp h3{color:#d4af37;margin:8px 6px}'
-+'#xp button{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0;padding:8px;text-align:left;background:#10192e;color:#fff;border:1px solid transparent;border-radius:10px;font-size:17px}'
++'#xp button{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0;padding:8px;text-align:left;background:#10192e;color:#fff;border:1px solid transparent;border-radius:10px;font-size:14px}'
 +'#xp button.cur{border-color:#d4af37}#xp button:focus{outline:none;background:#d4af37;color:#000}#xp .xlg{width:44px;height:44px;font-size:22px}';
 document.head.appendChild(st);
 
