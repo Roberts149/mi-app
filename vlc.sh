@@ -118,6 +118,8 @@ cp inicio.js cascada.jpg "$W/"
 sed -i 's#<script src="extras3.js"></script>#&<script src="inicio.js"></script><script src="extras4.js"></script>#' "$W/index.html"
 [ -f www/extras4.js ] && cp www/extras4.js "$W/" || true
 grep -q 'inicio.js' "$W/index.html"
+sed -i 's#<script src="extras4.js"></script>#&<script src="extras5.js"></script>#' "$W/index.html"
+[ -f www/extras5.js ] && cp www/extras5.js "$W/" || true
 
 # Firma fija: se crea una sola vez y se guarda cifrada en firma.enc
 [ ${#CLAVE} -ge 20 ] || { echo "Falta el secreto FIRMA o es muy corto"; exit 1; }
