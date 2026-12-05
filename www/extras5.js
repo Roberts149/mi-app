@@ -29,10 +29,6 @@ var h=s.querySelector('h3');if(!h)return;
 var sb=document.createElement('button');sb.className='xs';sb.textContent='🔍 Buscar canal';
 var q=document.createElement('input');q.id='xq';q.placeholder='Escribe el nombre…';
 s.insertBefore(sb,h.nextSibling);s.insertBefore(q,sb.nextSibling);
-  var pp=document.createElement('button');pp.className='xs';pp.textContent='🌎 Por país';pp.onclick=function(){close();var a=$('xpa');if(a)a.click()};s.insertBefore(pp,sb);
-if(!$('xpmz')){var zs=document.createElement('style');zs.id='xpmz';zs.textContent='#xpm{z-index:99997!important}';document.head.appendChild(zs)}                  
-var pp=document.createElement('button');pp.className='xs';pp.textContent='🌎 Por país';pp.onclick=function(){close();var a=$('xpa');if(a)a.click()};s.insertBefore(pp,sb);
-if(!$('xpmz')){var zs=document.createElement('style');zs.id='xpmz';zs.textContent='#xpm{z-index:99997!important}';document.head.appendChild(zs)}
 var ref=q.nextSibling,fl=cards().filter(isFav).slice(0,15);
 if(fl.length){var a=document.createElement('div');a.className='xh';a.textContent='⭐ FAVORITOS';s.insertBefore(a,ref);
 fl.forEach(function(c){s.insertBefore(row(c,'xf'),ref)});
