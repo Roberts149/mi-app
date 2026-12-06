@@ -1,4 +1,4 @@
-;(function(){
+no;(function(){
 var $=function(i){return document.getElementById(i)},LS=window.localStorage,v=$('vid'),grid=$('grid');
 if(!v||!grid)return;
 var st=document.createElement('style');
@@ -59,4 +59,5 @@ if(!sm){sm=document.createElement('small');sm.style.cssText='display:block;font-
 sm.style.whiteSpace='pre-line';sm.textContent=t.replace(/\s+·\s+Sigue:/,'\nSigue:');;bx.classList.add('on');clearTimeout(bto);bto=setTimeout(function(){bx.classList.remove('on')},4500)},700)
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('#xpm .xr');if(!r||e.target.closest('button'))return;var b=r.querySelector('button');if(b&&b.textContent==='▶')b.click()},true);
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#xpm .xw button');if(!b)return;setTimeout(function(){var i=document.querySelector('#xpm input');if(i&&i.scrollIntoView)i.scrollIntoView({block:'start'})},120)},true);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#xpm .xw button');if(!b)return;setTimeout(function(){var f=document.querySelector('#xpm .xr button');if(f){f.focus();return}var i=document.querySelector('#xpm input');if(i&&i.scrollIntoView)i.scrollIntoView({block:'start'})},150)},true);
 })();
