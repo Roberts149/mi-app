@@ -56,7 +56,7 @@ var o=document.createElement('div'),s=document.createElement('div'),h=document.c
 function fill(from){var to=Math.min(l.length,from+n),f=null;
 for(var i=from;i<to;i++)(function(i){var b=document.createElement('button'),g=document.createElement('div'),t=document.createElement('span');
 g.className='xlg';lg(g,l[i]);t.textContent=name(l[i]);b.appendChild(g);b.appendChild(t);if(i===ci){b.className='cur';f=b}
-b.onclick=function(){close();l[i].click()};s.appendChild(b)})(i);
+b.onclick=function(){pick(l[i],b)};s.appendChild(b)})(i);
 if(to<l.length){var m=document.createElement('button');m.textContent='▼ Más canales';m.onclick=function(){m.remove();fill(to)};s.appendChild(m)}
 return f}
 var f=fill(st0);o.appendChild(s);o.onclick=function(ev){if(ev.target===o)close()};document.body.appendChild(o);
