@@ -64,7 +64,10 @@ var bs=s.querySelectorAll('button');(f||bs[0]||s).focus&&(f||bs[0]).focus();if(f
 var bar=document.querySelector('#pl .bar.b');
 if(bar){var cb=document.createElement('button');cb.className='s';cb.textContent='📺 Canales';cb.onclick=open;bar.appendChild(cb)}
 
-/* Control remoto */
+function pick(c,b){var p=$('xp');if(!p||name(c)===($('pt').textContent||'').trim()){close();return}
+[].forEach.call(p.querySelectorAll('button.cur'),function(x){x.classList.remove('cur')});if(b)b.classList.add('cur');c.click()}
+window.MRC_pick=pick;
+new MutationObserver(function(){document.body.classList.toggle('xpm',!!$('xp'))}).observe(document.body,{childList:true});/* Control remoto */
 document.addEventListener('keydown',function(e){var k=e.keyCode,p=$('xp');
 if(p){var bs=[].slice.call(p.querySelectorAll('button')),i=bs.indexOf(document.activeElement);
 if(k===38||k===40){e.preventDefault();e.stopPropagation();if(bs.length){var j=Math.max(0,Math.min(bs.length-1,(i<0?0:i)+(k===40?1:-1)));bs[j].focus();bs[j].scrollIntoView({block:'nearest'})}}
