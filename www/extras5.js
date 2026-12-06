@@ -23,7 +23,7 @@ setTimeout(resume,1500);
 function close(){var e=$('xp');if(e)e.remove()}
 function isFav(c){var e=c.querySelectorAll('*');for(var i=0;i<e.length;i++)if(!e[i].children.length&&e[i].textContent.trim()==='★')return true;return false}
 function lg(el,c){var m=c.querySelector('img'),u=m?(m.currentSrc||m.src||''):'';el.textContent=name(c).charAt(0).toUpperCase();if(u&&/^(https?:|data:image)/i.test(u)){var im=new Image();im.onload=function(){if(im.naturalWidth>16&&im.naturalHeight>16){el.textContent='';el.style.backgroundImage='url("'+u.replace(/"/g,'%22')+'")'}};im.src=u}}
-function row(c,cls){var b=document.createElement('button'),g=document.createElement('div'),t=document.createElement('span');g.className='xlg';lg(g,c);t.textContent=name(c);b.appendChild(g);b.appendChild(t);if(cls)b.className=cls;b.onclick=function(){close();c.click()};return b}
+function row(c,cls){var b=document.createElement('button'),g=document.createElement('div'),t=document.createElement('span');g.className='xlg';lg(g,c);t.textContent=name(c);b.appendChild(g);b.appendChild(t);if(cls)b.className=cls;b.onclick=function(){if(window.MRC_pick)window.MRC_pick(c,b);else{close();c.click()}};return b}
 function enhance(o){var s=o.querySelector('.l');if(!s||s.__x)return;s.__x=1;
 var h=s.querySelector('h3');if(!h)return;
 var sb=document.createElement('button');sb.className='xs';sb.textContent='🔍 Buscar canal';
