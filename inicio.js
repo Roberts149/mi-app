@@ -974,7 +974,6 @@ n.textContent=limp(x.n);b.appendChild(n);b.onclick=function(e){e.stopPropagation
 m.insertBefore(d,m.querySelector('.mm'))}
 new MutationObserver(recientes).observe(vb,{attributes:true,attributeFilter:['class']});recientes();
 m.insertBefore(d,m.querySelector('.mm'))}
-new MutationObserver(recientes).observe(vb,{attributes:true,attributeFilter:['class']});recientes();
 var prev='',cur='',pb=document.createElement
 var prev='',cur='',pb=document.createElement('button');pb.type='button';pb.className='s';pb.textContent='🔁 Anterior';bar.appendChild(pb);
 pb.onclick=function(){if(!prev){say('Aún no hay canal anterior');return}ve({n:prev,t:'live'})};
