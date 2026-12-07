@@ -1124,6 +1124,76 @@ var px=document.getElementById('px');if(px)px.click();
 setTimeout(function(){var ok=false;try{ok=window.MrcVlc&&window.MrcVlc.abrir(r)}catch(x){}if(!ok)alert('No se pudo abrir VLC')},600);
 },true);
 })();
+;(function(){
+var $=function(i){return document.getElementById(i)},LS=window.localStorage,m=$('mini'),pt=$('pt'),vp=$('vPlayer'),vid=$('vid'),bar=document.querySelector('#pl .bar.t'),Cap=window.Capacitor,box=null,banner=null,KEY='mrc.rem';
+if(!m||!pt||!vp||!vid||!bar||$('xrm-st'))return;
+var st=document.createElement('style');st.id='xrm-st';
+st.textContent='#xrm{position:fixed;left:0;right:0;bottom:0;z-index:48;max-height:75vh;overflow:auto;background:#0b2f5c;color:#fff;border-top:3px solid #ffcb45;border-radius:18px 18px 0 0;padding:14px 18px 22px}#xrm h3{margin:0 0 8px;color:#ffcb45}#xrm h4{margin:14px 0 6px;color:#fff0b8}#xrm .xr{display:flex;align-items:center;gap:8px;margin:6px 0;padding:6px 8px;background:#0f427d;border-radius:10px}#xrm .xr span{flex:1;font-size:15px}#xrm .xr small{display:block;opacity:.75;font-size:12px}#xrm .xr button,#xrm .xc{background:#1b5fa8;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:16px}#xrm button:focus,#xrb button:focus{outline:4px solid #fff;box-shadow:0 0 18px #ffcb45;background:#ffcb45;color:#111}#xrb{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:61;background:#0f427d;color:#fff;border:2px solid #ffcb45;border-radius:16px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:92vw;box-shadow:0 8px 24px #000a}#xrb b{flex:1 1 100%;font-size:17px}#xrb button{padding:8px 14px;border:0;border-radius:10px;background:#1b5fa8;color:#fff;font-weight:700}';
+document.head.appendChild(st);
+function jget(k,d){try{return JSON.parse(LS.getItem(k))||d}catch(e){return d}}
+function say(s){var t=$('toast');if(!t)return;t.textContent=s;t.classList.add('show');clearTimeout(say.k);say.k=setTimeout(function(){t.classList.remove('show')},2800)}
+function el(t,x,p,c){var e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;if(p)p.appendChild(e);return e}
+function nz(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function h(ms){return new Date(ms).toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit',hour12:true})}
+function dia(ms){return new Date(ms).toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'})}
+function b64(s){try{return decodeURIComponent(escape(atob(s)))}catch(e){return s||''}}
+function http(u){var H=Cap&&Cap.Plugins&&Cap.Plugins.CapacitorHttp,f=function(){return fetch(u).then(function(r){return r.text()})};
+if(!H)return f();return H.get({url:u,responseType:'text',connectTimeout:15000,readTimeout:30000}).then(function(r){return typeof r.data==='string'?r.data:JSON.stringify(r.data)}).catch(function(){return f()})}
+function buscar(n,cb){var id=LS.getItem('mrc.last'),s=null;
+try{s=JSON.parse(LS.getItem('mrc.s')||'[]').filter(function(x){return x.id===id})[0]}catch(e){}
+if(!s){cb(null,'No encontré la lista abierta.');return}
+if(s.type!=='x'){cb(null,'Esta lista no es Xtream, no trae guía.');return}
+var q0=/\/live\/[^\/]+\/[^\/]+\/(\d+)\./.exec(String(vid.currentSrc||vid.src||''));
+if(q0){cb({s:s.server,u:s.user,p:s.pass,id:q0[1]});return}
+try{var q=indexedDB.open('mrc',1);q.onerror=function(){cb(null,'No pude leer la lista guardada.')};
+q.onsuccess=function(){try{var g=q.result.transaction('c').objectStore('c').get(id+'live');
+g.onerror=function(){cb(null,'No pude leer los canales guardados.')};
+g.onsuccess=function(){var d=g.result&&g.result.d,it=d&&d.i&&d.i.filter(function(x){return nz(x.n)===nz(n)})[0];
+if(it)cb({s:s.server,u:s.user,p:s.pass,id:it.id});else cb(null,'No encontré el canal en tu lista.')}}catch(e){cb(null,'Error al buscar el canal.')}}}catch(e){cb(null,'Error al buscar el canal.')}}
+function epg(c,cb){http(c.s+'/player_api.php?username='+encodeURIComponent(c.u)+'&password='+encodeURIComponent(c.p)+'&action=get_short_epg&stream_id='+c.id+'&limit=10').then(function(t){var j=JSON.parse(t),L=(j&&j.epg_listings)||[];
+cb(L.map(function(p){return{t:b64(p.title),a:(+p.start_timestamp*1000)||Date.parse(String(p.start).replace(' ','T')),z:(+p.stop_timestamp*1000)||Date.parse(String(p.end).replace(' ','T'))}}).filter(function(p){return p.t&&p.z>Date.now()}),'')}).catch(function(){cb([],'No pude pedir la guía.')})}
+function lista(){return jget(KEY,[])}
+function guarda(L){try{LS.setItem(KEY,JSON.stringify(L))}catch(e){}}
+function tiene(x,cn){return lista().some(function(r){return r.t===x.a&&r.c===cn})}
+function alterna(x,cn){var L=lista();
+if(tiene(x,cn)){guarda(L.filter(function(r){return !(r.t===x.a&&r.c===cn)}));say('Recordatorio quitado');return}
+if(x.a<=Date.now()+60000){say('Ese programa ya empezó o empieza en menos de 1 min');return}
+L.push({t:x.a,z:x.z,n:x.t,c:cn});guarda(L);say('🔔 Te aviso a las '+h(x.a))}
+function cerrar(){if(box){box.remove();box=null}}
+function abrir(conCanal){if(box){cerrar();return}
+box=el('section','',document.body);box.id='xrm';box.dataset.c=conCanal?'1':'';
+var cn=pt.textContent.trim();
+function dibuja(P,msg,fi){if(!box)return;box.textContent='';el('h3','🔔 Recordatorios',box);
+if(conCanal){el('h4','Programas de '+cn,box);if(msg)el('p',msg,box);
+P.forEach(function(x){var r=el('div','',box,'xr');el('span',h(x.a)+' – '+h(x.z)+'   '+x.t,r);var b=el('button',tiene(x,cn)?'✓':'🔔',r);b.type='button';b.onclick=function(){alterna(x,cn);dibuja(P,msg,P.indexOf(x))}})}
+var L=lista().sort(function(a,b){return a.t-b.t}),np=box.querySelectorAll('.xr').length;
+el('h4','Mis recordatorios',box);
+if(!L.length)el('p','Aún no tienes recordatorios.',box);
+L.forEach(function(r,i){var d=el('div','',box,'xr'),s=el('span',r.n,d);el('small',r.c+' · '+dia(r.t)+' '+h(r.t),s);var b=el('button','✕',d);b.type='button';b.onclick=function(){guarda(lista().filter(function(q){return !(q.t===r.t&&q.c===r.c)}));dibuja(P,msg,np+Math.max(0,i-1))}});
+var c=el('button','‹ Cerrar',box,'xc');c.type='button';c.onclick=cerrar;
+var bs=box.querySelectorAll('.xr button'),f=(fi!=null&&bs[fi])||c;f.focus()}
+if(!conCanal){dibuja([],'');return}
+dibuja([],'Buscando…');
+buscar(cn,function(c,err){if(!box)return;if(!c){dibuja([],err);return}
+epg(c,function(P,e2){if(!box)return;dibuja(P,e2||(P.length?'':'Tu proveedor no manda programación para este canal.'))})})}
+function llevar(x){var t=m.querySelector('.mt[data-a="live"]');if(!t)return;t.click();setTimeout(function(){var q=$('q');q.value=x.n;q.dispatchEvent(new Event('input',{bubbles:true}));var n=0,iv=setInterval(function(){var c=[].filter.call($('grid').querySelectorAll('.cm'),function(b){var s=b.querySelector('span');return s&&s.textContent.trim()===String(x.n).trim()})[0];if(c){clearInterval(iv);c.click()}else if(++n>25)clearInterval(iv)},150)},350)}
+function ir(x){var p=$('px');if(p&&!vp.classList.contains('hidden'))p.click();setTimeout(function(){llevar(x)},450)}
+function fin(){if(banner){banner.remove();banner=null}}
+function aviso(r){fin();banner=el('div','',document.body);banner.id='xrb';var me=banner;
+el('b','🔔 '+r.n+' · '+r.c+' · '+h(r.t),banner);
+var v=el('button','▶ Ver ahora',banner),c=el('button','Cerrar',banner);v.type=c.type='button';
+c.onclick=fin;v.onclick=function(){fin();cerrar();ir({n:r.c,t:'live'})};
+try{if(navigator.vibrate)navigator.vibrate([300,150,300])}catch(e){}
+setTimeout(function(){if(banner===me)fin()},120000);v.focus()}
+function revisa(){if(banner)return;var L=lista(),ahora=Date.now(),sig=[],disp=null;
+L.forEach(function(r){if(r.z<=ahora)return;if(!disp&&r.t-60000<=ahora)disp=r;else sig.push(r)});
+if(disp||sig.length!==L.length)guarda(sig);
+if(disp)aviso(disp)}
+var pb=document.createElement('button');pb.id='xrmb';pb.type='button';pb.className='s';pb.textContent='🔔 Recordar';bar.appendChild(pb);pb.onclick=function(){abrir(true)};
+var ad=$('add');if(ad&&ad.parentNode){var sb=document.createElement('button');sb.type='button';sb.className='s';sb.textContent='🔔 Mis recordatorios';sb.onclick=function(){abrir(false)};ad.parentNode.appendChild(sb)}
+new MutationObserver(function(){if(vp.classList.contains('hidden')&&box&&box.dataset.c)cerrar()}).observe(vp,{attributes:true,attributeFilter:['class']});
+setInterval(revisa,20000);setTimeout(revisa,3000);
+})();
 
 
 
