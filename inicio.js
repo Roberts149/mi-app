@@ -982,7 +982,7 @@ if(x&&x.t==='live'&&x.n&&(x.n!==mvN||now-mvT>60000)){mvN=x.n;mvT=now;
 var c=jget('mrc.p.xmv.'+id,{}),e=c[x.n]||{c:0};e.c++;e.x=x;c[x.n]=e;
 LS.setItem('mrc.p.xmv.'+id,JSON.stringify(c))}}}catch(er){}};
 var smv=document.createElement('style');
-smv.textContent='#mini .xmv{padding:12px 16px 0}#mini .xmv h2{margin:0 0 8px;font-size:18px;color:#ffcb45;text-transform:uppercase}';
+smv.textContent='#mini .xmv{display:block!important;padding:12px 16px 0}#mini .xmv h2{display:block;width:100%;margin:0 0 8px;font-size:18px;color:#ffcb45;text-transform:uppercase}';
 document.head.appendChild(smv);
 function masvistos(){var o=m.querySelector('.xmv');if(o)o.remove();
 if(!/mnu/.test(vb.className))return;
