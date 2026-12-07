@@ -973,6 +973,9 @@ if(x.l){var im=new Image();im.referrerPolicy='no-referrer';im.className='lg';im.
 n.textContent=limp(x.n);b.appendChild(n);b.onclick=function(e){e.stopPropagation();llevar(x)};row.appendChild(b)});
 m.insertBefore(d,m.querySelector('.mm'))}
 new MutationObserver(recientes).observe(vb,{attributes:true,attributeFilter:['class']});recientes();
+m.insertBefore(d,m.querySelector('.mm'))}
+new MutationObserver(recientes).observe(vb,{attributes:true,attributeFilter:['class']});recientes();
+var prev='',cur='',pb=document.createElement
 var prev='',cur='',pb=document.createElement('button');pb.type='button';pb.className='s';pb.textContent='🔁 Anterior';bar.appendChild(pb);
 pb.onclick=function(){if(!prev){say('Aún no hay canal anterior');return}ve({n:prev,t:'live'})};
 new MutationObserver(function(){var n=pt.textContent.trim();if(!n)return;setTimeout(function(){if(vp.classList.contains('hidden')||n===cur||!/\/live\//.test(String(vid.currentSrc||vid.src||'')))return;prev=cur;cur=n},1500)}).observe(pt,{childList:true,characterData:true,subtree:true});
