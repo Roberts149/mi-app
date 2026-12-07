@@ -1184,7 +1184,7 @@ el('b','🔔 '+r.n+' · '+r.c+' · '+h(r.t),banner);
 var v=el('button','▶ Ver ahora',banner),c=el('button','Cerrar',banner);v.type=c.type='button';
 c.onclick=fin;v.onclick=function(){fin();cerrar();ir({n:r.c,t:'live'})};
 try{if(navigator.vibrate)navigator.vibrate([300,150,300])}catch(e){}
-setTimeout(function(){if(banner===me)fin()},120000);v.focus()}
+;v.focus()}
 function revisa(){if(banner)return;var L=lista(),ahora=Date.now(),sig=[],disp=null;
 L.forEach(function(r){if(r.z<=ahora)return;if(!disp&&r.t-60000<=ahora)disp=r;else sig.push(r)});
 if(disp||sig.length!==L.length)guarda(sig);
