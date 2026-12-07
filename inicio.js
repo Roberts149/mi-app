@@ -1258,6 +1258,7 @@ window.addEventListener('keydown',function(e){if(box&&e.key==='Escape')history.b
 var e1=el('button','',g,'mt');e1.id='xprb';e1.type='button';var ic=el('span','📋',e1);ic.style.cssText='font-size:40px;line-height:1.1;margin-bottom:6px';el('b','Parrilla',e1);el('small','Ahora y después',e1);
 m.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('#xprb');if(!b)return;ev.stopImmediatePropagation();ev.stopPropagation();abrir()},true);
 })();
+;(function(){var s=document.createElement('style');s.textContent='@media(max-width:719px){#xrb{width:92vw;box-sizing:border-box}}';document.head.appendChild(s)})();
 
 
 
