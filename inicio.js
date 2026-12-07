@@ -1238,7 +1238,7 @@ if(sid==null){o.a.textContent='No encontré este canal en tu lista';return}
 var c=C[sid];if(c&&Date.now()-c.t<180000){pon(o,c.P);return}
 q.push({o:o,sid:sid})});
 (function sig(){if(n!==run||!box||!q.length)return;var e=q.shift();
-http(S.server+'/player_api.php?username='+encodeURIComponent(S.user)+'&password='+encodeURIComponent(S.pass)+'&action=get_short_epg&stream_id='+e.sid+'&limit=3').then(function(t){
+http(S.server+'/player_api.php?username='+encodeURIComponent(S.user)+'&password='+encodeURIComponent(S.pass)+'&action=get_short_epg&stream_id='+e.sid+'&limit=8').then(function(t){
 var j=JSON.parse(t),P=((j&&j.epg_listings)||[]).map(function(p){return{t:b64(p.title),a:(+p.start_timestamp*1000)||Date.parse(String(p.start).replace(' ','T')),z:(+p.stop_timestamp*1000)||Date.parse(String(p.end).replace(' ','T'))}}).filter(function(p){return p.t&&p.z>Date.now()});
 C[e.sid]={t:Date.now(),P:P};if(n===run&&box)pon(e.o,P)}).catch(function(){if(n===run&&box)e.o.a.textContent='No pude pedir la guía'}).then(function(){setTimeout(sig,150)})})()}
 function abrir(){if(box)return;
