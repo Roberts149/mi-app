@@ -232,7 +232,7 @@ function play(x,l){P.list=l&&l.length&&l.indexOf(x)>=0?l:[x];P.i=P.list.indexOf(
 function msg(s){$('pm').textContent=s}
 function kill(){var v=$('vid');if(P.h){P.h.destroy();P.h=null}clearTimeout(P.tm);clearTimeout(P.wt);v.onerror=null;v.removeAttribute('src');try{v.load()}catch(e){}}
 function start(){var x=P.list[P.i];if(!x)return;var tok=++P.tok,v=$('vid'),u=urlOf(x),isH=/\.m3u8(\?|$)/i.test(u);$('pt').textContent=x.n;$('pf').textContent=isFav(x)?'★':'☆';kill();msg('Cargando…');addRecent(x);var rp=x.t==='live'?0:(pos()[x.k]||0);
-var tr=isH?(v.canPlayType('application/vnd.apple.mpegurl')?['n','h']:['h','n']):['n'],ti=0;
+var tr=isH?(v.canPlayType('application/vnd.apple.mpegurl')?['n','h']:['h','n']):['n','h'],ti=0;
 function nx(){if(tok!==P.tok)return;var m=tr[ti++];if(!m){v.onerror=null;msg('No se pudo reproducir. Prueba otro canal o revisa tu servicio.');return}
 kill();P.tm=setTimeout(nx,10000);v.onerror=nx;
 if(m==='h'){if(!window.Hls||!Hls.isSupported()){nx();return}var rt=0;P.h=new Hls({maxBufferLength:40,fragLoadingMaxRetry:6,levelLoadingMaxRetry:4});P.h.on(Hls.Events.ERROR,function(e,d){if(!d||!d.fatal)return;if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&rt++<3){msg('Reconectando…');P.h.startLoad()}else if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&rt++<3){P.h.recoverMediaError()}else nx()});P.h.loadSource(u);P.h.attachMedia(v)}else v.src=u;
