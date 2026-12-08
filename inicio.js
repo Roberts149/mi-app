@@ -1282,6 +1282,6 @@ s.textContent+='#mini .xmv .xini{flex:0 0 52px;width:52px;height:52px;margin:0 0
 document.head.appendChild(s);
 var m=document.getElementById('mini');if(!m)return;
 function ini(){[].forEach.call(m.querySelectorAll('.xmv .xc'),function(c){var n=c.querySelector('b');if(!n||c.querySelector('.xini'))return;
-var i=document.createElement('span');i.className='xini';i.textContent=(n.textContent.match(/[A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]/)||['•'])[0].toUpperCase();c.insertBefore(i,n)})}
+var i=document.createElement('span');i.className='xini';i.textContent=n.textContent.replace(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]/g,'').slice(0,2).toUpperCase()||'•';c.insertBefore(i,n)})}
 new MutationObserver(ini).observe(m,{childList:true,subtree:true});ini();
 })();
