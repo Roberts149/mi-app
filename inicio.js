@@ -1272,11 +1272,16 @@ m.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.close
 ;(function(){
 var s=document.createElement('style');
 s.textContent='#mini .xmv .xrow{align-items:stretch!important}'+
-'#mini .xmv .xc{position:relative;flex:0 0 128px!important;height:156px;box-sizing:border-box;justify-content:flex-end;align-items:center;text-align:center;padding:30px 6px 8px}'+
+'#mini .xmv .xc{position:relative;flex:0 0 128px!important;height:128px;box-sizing:border-box;justify-content:flex-end;align-items:center;text-align:center;padding:8px 6px 6px}'+
 '#mini .xmv .xc img{width:100%!important;height:52px!important;flex:0 0 52px;aspect-ratio:auto!important;object-fit:contain!important;background:none!important;margin:0 0 auto}'+
 '#mini .xmv .xc b{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal!important;width:100%;height:2.5em!important;line-height:1.25!important;flex:none;padding:0!important}'+
 '#mini .xmv .xc small{flex:none;color:#fff0b8}'+
 '#mini .xmv .xc:before{position:absolute;top:4px;left:6px;font-size:20px;font-weight:700;color:#ffcb45}'+
 ['🥇','🥈','🥉','4','5','6','7','8'].map(function(t,i){return '#mini .xmv .xc:nth-child('+(i+1)+'):before{content:"'+t+'"}'}).join('');
+s.textContent+='#mini .xmv .xini{flex:0 0 52px;width:52px;height:52px;margin:0 0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#0d3566;background:linear-gradient(180deg,#fff0b8,#ffcb45 55%,#e0a21f);box-shadow:0 3px 8px #0006}#mini .xmv .xc img~.xini{display:none}';
 document.head.appendChild(s);
+var m=document.getElementById('mini');if(!m)return;
+function ini(){[].forEach.call(m.querySelectorAll('.xmv .xc'),function(c){var n=c.querySelector('b');if(!n||c.querySelector('.xini'))return;
+var i=document.createElement('span');i.className='xini';i.textContent=(n.textContent.match(/[A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]/)||['•'])[0].toUpperCase();c.insertBefore(i,n)})}
+new MutationObserver(ini).observe(m,{childList:true,subtree:true});ini();
 })();
