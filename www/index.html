@@ -269,5 +269,6 @@ if(best){best.focus();best.scrollIntoView({block:'center',inline:'center'});e.pr
 <script src="extras.js"></script><script src="extras2.js"></script><script src="extras3.js"></script>
 <script>(function(){if(!window.Hls)return;var o=Hls.prototype.loadSource;Hls.prototype.loadSource=function(u){this.on(Hls.Events.ERROR,function(e,d){if(d.fatal)alert('Fallo: '+d.details+' '+(d.response?d.response.code:''))});return o.call(this,u)}})();</script>
 <script>new MutationObserver(function(){var m=document.getElementById('pm'),s=document.getElementById('vid').src;if(m.textContent.indexOf('No se pudo')===0)alert('Enlace: '+s.split(':')[0]+' ... '+s.split('?')[0].split('/').pop())}).observe(document.getElementById('pm'),{childList:true})</script>
+<script>(function(){if(!window.Hls)return;var o=Hls.prototype.loadSource,b;Hls.prototype.loadSource=function(u){this.on(Hls.Events.ERROR,function(ev,d){if(!b){b=document.createElement('div');b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999999;background:#900;color:#fff;font-size:16px;padding:40px 10px 10px';document.body.appendChild(b)}b.textContent='HLS: '+d.details+' | código '+(d.response?d.response.code:'-')+' | '+u.split(':')[0]});return o.call(this,u)}})();</script>
 </body>
 </html>
