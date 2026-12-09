@@ -1310,3 +1310,47 @@ http(S.server+'/player_api.php?username='+encodeURIComponent(S.user)+'&password=
 pinta()}
 revisa();setInterval(revisa,5000);
 })();
+
+/*DIAG*/
+;(function(){
+var $=function(i){return document.getElementById(i)},ad=$('add');
+if(!ad||!ad.parentNode||$('xdiag'))return;
+function T(p,ms){return Promise.race([p,new Promise(function(_,r){setTimeout(function(){r(new Error('t'))},ms)})])}
+function get(u){var t0=Date.now(),K=window.Capacitor,H=K&&K.Plugins&&K.Plugins.CapacitorHttp;
+var f=function(){return fetch(u,{cache:'no-store'}).then(function(r){return r.text().then(function(x){return{status:r.status,data:x}})})};
+var p=H?H.get({url:u,responseType:'text',connectTimeout:8000,readTimeout:12000}).catch(f):f();
+return T(p,15000).then(function(r){r.ms=Date.now()-t0;if(typeof r.data!=='string')r.data=JSON.stringify(r.data);return r})}
+function net(){var t0=Date.now();return T(fetch('https://www.gstatic.com/generate_204',{mode:'no-cors',cache:'no-store'}),6000).then(function(){return Date.now()-t0}).catch(function(){return -1})}
+function cuenta(){var id,S=null;try{id=localStorage.getItem('mrc.last');S=JSON.parse(localStorage.getItem('mrc.s')||'[]').filter(function(x){return x.id===id})[0]}catch(e){}return S&&S.server&&S.user&&S.pass?S:null}
+function diag(){var L=[];
+return net().then(function(ms){
+L.push(ms<0?['⛔','Internet','No responde. Revisa el módem, el cable o el WiFi']:['✅','Internet','Responde en '+ms+' ms'+(ms>1500?' (lento)':'')]);
+if(ms<0)return L;
+var S=cuenta();if(!S){L.push(['ℹ️','Proveedor','Esta lista no es Xtream: no se puede revisar la cuenta']);return L}
+return get(S.server+'/player_api.php?username='+encodeURIComponent(S.user)+'&password='+encodeURIComponent(S.pass)).then(function(r){
+if(r.status>=400){L.push(['⛔','Proveedor','Responde con error '+r.status+(r.status===403?' (puede estar bloqueando tu conexión)':'')]);return L}
+var u=null;try{u=JSON.parse(r.data).user_info}catch(e){}
+if(!u){L.push(['⚠️','Proveedor','Responde, pero sin datos de cuenta']);return L}
+L.push(['✅','Proveedor','Responde en '+r.ms+' ms'+(r.ms>4000?' (lento)':'')]);
+if(String(u.auth)==='0')L.push(['⛔','Cuenta','Usuario o clave no válidos']);
+else if(u.status&&String(u.status)!=='Active')L.push(['⛔','Cuenta','Estado: '+u.status]);
+else L.push(['✅','Cuenta','Activa']);
+var mx=Number(u.max_connections),ac=Number(u.active_cons);
+if(mx)L.push([ac>=mx?'⚠️':'✅','Conexiones',ac+' de '+mx+' en uso'+(ac>=mx?'. Cierra otros aparatos':'')]);
+var ex=Number(u.exp_date);
+if(ex){var n=Math.ceil((ex*1000-Date.now())/864e5);L.push([n<=0?'⛔':n<=7?'⚠️':'✅','Vencimiento',n<=0?'Ya venció':'Vence en '+n+(n===1?' día':' días')])}
+return L}).catch(function(){L.push(['⛔','Proveedor','No responde (puede estar caído o bloqueado)']);return L})})}
+window.mrcDiag=diag;
+var b=document.createElement('button');b.id='xdiag';b.type='button';b.className='s';b.textContent='🩺 Revisar conexión';
+b.onclick=function(){var o=$('xdiagbox');if(o)o.remove();
+o=document.createElement('div');o.id='xdiagbox';
+o.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:99999;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px';
+var c=document.createElement('div');c.style.cssText='width:100%;max-width:520px;background:#0d3566;color:#fff;border:2px solid #ffcb45;border-radius:16px;padding:16px;font-size:16px;line-height:1.5';
+var h=document.createElement('div');h.textContent='🩺 Revisando conexión…';h.style.cssText='font-weight:700;font-size:20px;color:#ffcb45;margin-bottom:8px';
+var l=document.createElement('div');
+var x=document.createElement('button');x.type='button';x.textContent='Cerrar';x.style.cssText='margin-top:12px;width:100%;padding:10px;border-radius:10px;border:2px solid #ffcb45;background:#ffcb45;color:#0d3566;font-weight:700;font-size:16px';
+x.onclick=function(){o.remove()};
+c.appendChild(h);c.appendChild(l);c.appendChild(x);o.appendChild(c);document.body.appendChild(o);x.focus();
+diag().then(function(L){h.textContent='🩺 Resultado';L.forEach(function(r){var d=document.createElement('div');d.textContent=r[0]+' '+r[1]+': '+r[2];l.appendChild(d)});x.focus()})};
+ad.parentNode.appendChild(b);
+})();
