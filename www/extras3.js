@@ -195,13 +195,13 @@ function say(s){var t=$('toast');t.textContent=s;t.classList.add('show');clearTi
 function key(){return 'mrc.pl.'+(LS.getItem('mrc.last')||'')}
 function ext(){return LS.getItem(key())==='x'}
 function url(){var h=window.__xh,u=v.currentSrc||v.src||'';if(!/^https?:/i.test(u)&&h&&h.media===v&&h.url)u=h.url;return u}
-var lastU='',lastT=0;
+var lastU='',lastT=0,away=0;
 function go(){
 if(!ext())return;
 var pl=$('pl');if(!pl||!pl.offsetWidth)return;
 var u=url();if(!/^https?:/i.test(u))return;
 if(u===lastU&&Date.now()-lastT<8000)return;
-lastU=u;lastT=Date.now();
+lastU=u;lastT=Date.now();away=Date.now();
 try{v.pause()}catch(e){}
 try{if(window.__xh)window.__xh.stopLoad()}catch(e){}
 var px=$('px');if(px)px.click();
@@ -215,4 +215,12 @@ LS.setItem(key(),ext()?'i':'x');lab();say(ext()?'Esta lista abrirá cada canal e
 row.appendChild(b)}
 var S2=Storage.prototype.setItem;
 Storage.prototype.setItem=function(k,x){S2.call(this,k,x);if(k==='mrc.last')setTimeout(lab,0)};
+/* Al volver de VLC/Nova: abrir el panel 📺 Canales */
+var sx=document.createElement('style');sx.textContent='body.xpm.xext #xp .l{top:0}';document.head.appendChild(sx);
+function back(){if(!away||document.hidden||Date.now()-away<2000)return;away=0;
+setTimeout(function(){if($('xp'))return;
+var bs=document.querySelectorAll('#pl .bar.b button');
+for(var i=0;i<bs.length;i++)if(/Canales/.test(bs[i].textContent)){document.body.classList.add('xext');bs[i].click();break}},700)}
+document.addEventListener('visibilitychange',back);window.addEventListener('focus',back);document.addEventListener('resume',back);
+new MutationObserver(function(){if(!$('xp'))document.body.classList.remove('xext')}).observe(document.body,{childList:true});
 })();
