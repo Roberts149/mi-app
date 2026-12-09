@@ -197,17 +197,21 @@ function key(){return 'mrc.pl.'+(LS.getItem('mrc.last')||'')}
 function ext(){return LS.getItem(key())==='x'}
 function url(){var h=window.__xh,u=v.currentSrc||v.src||'';if(!/^https?:/i.test(u)&&h&&h.media===v&&h.url)u=h.url;return u}
 var lastU='',lastT=0,away=0;window.__xaway=function(){away=Date.now()};
-function go(){
+var seenU='',seenT='';
+function go(n){n=n||0;
 if(!ext())return;
 var pl=$('pl');if(!pl||!pl.offsetWidth)return;
-var u=url();if(!/^https?:/i.test(u))return;
+var u=url(),tt=($('pt').textContent||'').trim(),again=function(){if(n<12)setTimeout(function(){go(n+1)},500)};
+if(!/^https?:/i.test(u)){again();return}
+if(u===seenU&&tt!==seenT){again();return}
 if(u===lastU&&Date.now()-lastT<8000)return;
+seenU=u;seenT=tt;
 lastU=u;lastT=Date.now();if(!/\/(movie|series)\/|\.(mp4|mkv|avi|mov|m4v)(\?|$)/i.test(u))away=Date.now();
 try{v.pause()}catch(e){}
 try{if(window.__xh)window.__xh.stopLoad()}catch(e){}
 var px=$('px');if(px)px.click();
 setTimeout(function(){if(!window.MrcVlc||!MrcVlc.abrir(u))say('No se pudo abrir VLC/Nova')},600)}
-v.addEventListener('loadstart',function(){setTimeout(go,500)});
+v.addEventListener('loadstart',function(){setTimeout(function(){go(0)},500)});
 var ad=$('add'),row=ad&&ad.parentNode,b=null;
 function lab(){if(b)b.textContent='▶ Lista actual abre en: '+(ext()?'VLC/Nova solito':'la app')}
 if(row){b=document.createElement('button');b.className='s';lab();
