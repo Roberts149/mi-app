@@ -182,6 +182,7 @@ b.id='bvlc';b.className='s';b.textContent='VLC ▶';
 b.onclick=function(){
 var v=document.getElementById('vid'),u=v.currentSrc||v.src;
 if(!/^https?:/i.test(u)){alert('Abre primero una película');return}
+if(window.__xaway&&(v.duration===Infinity||isNaN(v.duration)))window.__xaway();
 document.getElementById('px').click();
 setTimeout(function(){if(!window.MrcVlc||!MrcVlc.abrir(u))alert('No se pudo abrir VLC')},600);
 };
@@ -195,13 +196,13 @@ function say(s){var t=$('toast');t.textContent=s;t.classList.add('show');clearTi
 function key(){return 'mrc.pl.'+(LS.getItem('mrc.last')||'')}
 function ext(){return LS.getItem(key())==='x'}
 function url(){var h=window.__xh,u=v.currentSrc||v.src||'';if(!/^https?:/i.test(u)&&h&&h.media===v&&h.url)u=h.url;return u}
-var lastU='',lastT=0,away=0;
+var lastU='',lastT=0,away=0;window.__xaway=function(){away=Date.now()};
 function go(){
 if(!ext())return;
 var pl=$('pl');if(!pl||!pl.offsetWidth)return;
 var u=url();if(!/^https?:/i.test(u))return;
 if(u===lastU&&Date.now()-lastT<8000)return;
-lastU=u;lastT=Date.now();away=Date.now();
+lastU=u;lastT=Date.now();if(!/\/(movie|series)\/|\.(mp4|mkv|avi|mov|m4v)(\?|$)/i.test(u))away=Date.now();
 try{v.pause()}catch(e){}
 try{if(window.__xh)window.__xh.stopLoad()}catch(e){}
 var px=$('px');if(px)px.click();
