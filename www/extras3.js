@@ -188,3 +188,31 @@ setTimeout(function(){if(!window.MrcVlc||!MrcVlc.abrir(u))alert('No se pudo abri
 t.style.flexWrap='wrap';
 document.querySelector('#pl .b').appendChild(b);
 })();
+;(function(){
+var $=function(i){return document.getElementById(i)},LS=window.localStorage,v=$('vid');
+if(!v)return;
+function say(s){var t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(say.k);say.k=setTimeout(function(){t.classList.remove('show')},2600)}
+function key(){return 'mrc.pl.'+(LS.getItem('mrc.last')||'')}
+function ext(){return LS.getItem(key())==='x'}
+function url(){var h=window.__xh,u=v.currentSrc||v.src||'';if(!/^https?:/i.test(u)&&h&&h.media===v&&h.url)u=h.url;return u}
+var lastU='',lastT=0;
+function go(){
+if(!ext())return;
+var pl=$('pl');if(!pl||!pl.offsetWidth)return;
+var u=url();if(!/^https?:/i.test(u))return;
+if(u===lastU&&Date.now()-lastT<8000)return;
+lastU=u;lastT=Date.now();
+try{v.pause()}catch(e){}
+try{if(window.__xh)window.__xh.stopLoad()}catch(e){}
+var px=$('px');if(px)px.click();
+setTimeout(function(){if(!window.MrcVlc||!MrcVlc.abrir(u))say('No se pudo abrir VLC/Nova')},600)}
+v.addEventListener('loadstart',function(){setTimeout(go,500)});
+var ad=$('add'),row=ad&&ad.parentNode,b=null;
+function lab(){if(b)b.textContent='▶ Lista actual abre en: '+(ext()?'VLC/Nova solito':'la app')}
+if(row){b=document.createElement('button');b.className='s';lab();
+b.onclick=function(){if(!LS.getItem('mrc.last')){say('Abre primero una lista');return}
+LS.setItem(key(),ext()?'i':'x');lab();say(ext()?'Esta lista abrirá cada canal en VLC/Nova solito':'Esta lista vuelve al reproductor de la app')};
+row.appendChild(b)}
+var S2=Storage.prototype.setItem;
+Storage.prototype.setItem=function(k,x){S2.call(this,k,x);if(k==='mrc.last')setTimeout(lab,0)};
+})();
