@@ -1292,15 +1292,15 @@ var m=document.getElementById('mini');if(!m)return;
 function http(u){var K=window.Capacitor,H=K&&K.Plugins&&K.Plugins.CapacitorHttp,f=function(){return fetch(u).then(function(r){return r.text()})};
 if(!H)return f();return H.get({url:u,responseType:'text',connectTimeout:15000,readTimeout:30000}).then(function(r){return typeof r.data==='string'?r.data:JSON.stringify(r.data)}).catch(function(){return f()})}
 var d=document.createElement('div');d.id='xvence';
-d.style.cssText='display:none;margin:12px 16px 0;padding:10px 14px;border-radius:12px;border:2px solid #ffcb45;font-weight:700;text-align:center';
+d.style.cssText='display:none;margin:8px 16px 0;padding:3px 10px;border-radius:8px;border:1px solid #ffcb45;font-size:13px;line-height:1.5;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
 var h=m.querySelector('.mh');m.insertBefore(d,h?h.nextSibling:m.firstChild);
 var C={},visto=null;
 function pinta(){var x=C[visto];if(!x||x.t===undefined){d.style.display='none';return}
 var txt,alerta=false;
-if(x.t===0)txt='📅 Tu cuenta no muestra fecha de vencimiento';
-else{var f=new Date(x.t*1000),n=Math.ceil((x.t*1000-Date.now())/864e5),s=f.toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'});
+if(x.t===0)txt='⏳ Tu cuenta no muestra fecha de vencimiento';
+else{var f=new Date(x.t*1000),n=Math.ceil((x.t*1000-Date.now())/864e5),s=f.toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'});
 if(n<=0){txt='⛔ Tu cuenta venció el '+s;alerta=true}
-else{alerta=n<=7;txt=(alerta?'⚠️':'📅')+' Tu cuenta vence en '+n+(n===1?' día':' días')+' · '+s}}
+else{alerta=n<=7;txt=(alerta?'⚠️':'⏳')+' Vence en '+n+(n===1?' día':' días')+' · '+s}}
 d.textContent=txt;d.style.background=alerta?'#ffcb45':'#0d3566';d.style.color=alerta?'#0d3566':'#fff';d.style.display='block'}
 function revisa(){var id=null,S=null;try{id=localStorage.getItem('mrc.last');S=JSON.parse(localStorage.getItem('mrc.s')||'[]').filter(function(x){return x.id===id})[0]}catch(e){}
 visto=id;
