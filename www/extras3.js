@@ -182,9 +182,11 @@ b.id='bvlc';b.className='s';b.textContent='VLC ▶';
 b.onclick=function(){
 var v=document.getElementById('vid'),u=v.currentSrc||v.src;
 if(!/^https?:/i.test(u)){alert('Abre primero una película');return}
+var c=window.__xctx,tt=(document.getElementById('pt').textContent||'').trim();
+if(c&&c.u===u&&c.t&&c.t!==tt&&Date.now()-(window.__xwarn||0)>6000){window.__xwarn=Date.now();alert('La película todavía no cargó. Espera unos segundos y toca VLC ▶ otra vez');return}
 if(window.__xaway&&(v.duration===Infinity||isNaN(v.duration)))window.__xaway();
 document.getElementById('px').click();
-setTimeout(function(){if(!window.MrcVlc||!MrcVlc.abrir(u))alert('No se pudo abrir VLC')},600);
+setTimeout(function(){if(!window.MrcVlc||!MrcVlc.abrir(u))alert('No se pudo abrir el reproductor externo. Instala VLC (celular) o Nova (tele) desde la tienda y prueba otra vez')},600);
 };
 t.style.flexWrap='wrap';
 document.querySelector('#pl .b').appendChild(b);
@@ -192,7 +194,7 @@ document.querySelector('#pl .b').appendChild(b);
 ;(function(){
 var $=function(i){return document.getElementById(i)},LS=window.localStorage,v=$('vid');
 if(!v)return;
-function say(s){var t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(say.k);say.k=setTimeout(function(){t.classList.remove('show')},2600)}
+function say(s,ms){var t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(say.k);say.k=setTimeout(function(){t.classList.remove('show')},ms||2600)}
 function key(){return 'mrc.pl.'+(LS.getItem('mrc.last')||'')}
 function ext(){return LS.getItem(key())==='x'}
 function url(){var h=window.__xh,u=v.currentSrc||v.src||'';if(!/^https?:/i.test(u)&&h&&h.media===v&&h.url)u=h.url;return u}
@@ -210,8 +212,10 @@ lastU=u;lastT=Date.now();if(!/\/(movie|series)\/|\.(mp4|mkv|avi|mov|m4v)(\?|$)/i
 try{v.pause()}catch(e){}
 try{if(window.__xh)window.__xh.stopLoad()}catch(e){}
 var px=$('px');if(px)px.click();
-setTimeout(function(){if(!window.MrcVlc||!MrcVlc.abrir(u))say('No se pudo abrir VLC/Nova')},600)}
+setTimeout(function(){if(!window.MrcVlc||!MrcVlc.abrir(u))say('No se pudo abrir el reproductor externo. Instala VLC (celular) o Nova (tele) desde la tienda y prueba otra vez',6500)},600)}
 v.addEventListener('loadstart',function(){setTimeout(function(){go(0)},500)});
+var ctx=window.__xctx={u:'',t:''};
+v.addEventListener('loadstart',function(){setTimeout(function(){ctx.u=url();ctx.t=($('pt').textContent||'').trim()},300)});
 var ad=$('add'),row=ad&&ad.parentNode,b=null;
 function lab(){if(b)b.textContent='▶ Lista actual abre en: '+(ext()?'VLC/Nova solito':'la app')}
 if(row){b=document.createElement('button');b.className='s';lab();
