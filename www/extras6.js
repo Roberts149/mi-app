@@ -32,13 +32,13 @@ if(LS.getItem('mrc.last')===L.s.id){tile(x);return}
 inicio(function(){var row=$('srcs')&&$('srcs').children[L.i],b=row&&row.querySelector('button');if(!b)return;b.click();tile(x)})},400)}
 /* Pantalla de busqueda */
 function abrir(){var add=$('add');if(!add)return;add.click();var s=$('sheet');s.textContent='';
-s.innerHTML='<h3>🔎 Buscar en todas mis listas</h3><input id="xq6" placeholder="Película, serie o canal…" autocomplete="off"><div id="xf6" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"></div><p class="muted" id="xn6">Cargando…</p><div id="xr6"></div>';
+s.innerHTML='<h3>🔎 Buscar en todas mis listas</h3><input id="xq6" placeholder="Película, serie o canal…" autocomplete="off"><div id="xf6" style="display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;margin:10px 0"></div><p class="muted" id="xn6">Cargando…</p><div id="xr6"></div>';
 var inp=$('xq6'),flt='';
 /* Filtros: Todo / Peliculas / Series / Canales */
 function pintaChips(){var f=$('xf6');if(!f)return;f.textContent='';
 [['','Todo'],['vod','🎬 Películas'],['series','📺 Series'],['live','📡 Canales']].forEach(function(c){
 var b=document.createElement('button');b.type='button';b.className='ep s';
-b.style.cssText='display:inline-block!important;width:auto!important;flex:0 0 auto;margin:0!important;padding:6px 10px!important;border-radius:18px!important;font-size:13px!important;line-height:1.2!important;min-height:0!important;white-space:nowrap'+(flt===c[0]?';border-color:#e8c76a;color:#e8c76a;font-weight:700':'');
+b.style.cssText='display:inline-block!important;width:auto!important;flex:0 0 auto;margin:0!important;padding:6px 8px!important;border-radius:16px!important;font-size:12px!important;line-height:1.2!important;min-height:0!important;white-space:nowrap'+(flt===c[0]?';border-color:#e8c76a;color:#e8c76a;font-weight:700':'');
 b.textContent=c[1];b.onclick=function(){flt=c[0];pintaChips();pinta()};f.appendChild(b)})}
 pintaChips();
 function pinta(){var r=$('xr6');if(!r||!D)return;r.textContent='';var q=nz(inp.value);if(q.length<2)return;var w=q.split(' '),tot=0;
