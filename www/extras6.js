@@ -47,10 +47,13 @@ if(!tot){var p=document.createElement('p');p.className='muted';p.textContent='Si
 else{var sm=document.createElement('p');sm.className='muted';sm.style.fontSize='13px';sm.textContent=tot+(tot>1?' resultados':' resultado');r.insertBefore(sm,r.firstChild)}}
 cargar(function(d){var t=$('xn6');if(!t)return;
 var tn=0;d.L.forEach(function(L){tn+=L.it.length});
+/* listas de texto/ejemplo sin contenido no cuentan ni avisan; una lista Xtream sin cargar si avisa */
+var ign={},cnt=0;d.L.forEach(function(L){if(!L.it.length&&L.s.type!=='x')ign[L.s.name]=1;else cnt++});
+var fl=d.f.filter(function(q){return !ign[q]});
 var nf=function(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'.')};
-t.textContent='Buscando en '+d.L.length+(d.L.length===1?' lista':' listas')+' · '+nf(tn)+' elementos';
-if(d.f.length){var w2=document.createElement('p');w2.className='muted';w2.style.fontSize='13px';
-w2.textContent='⚠ '+d.f.length+(d.f.length>1?' listas sin cargar del todo: ':' lista sin cargar del todo: ')+d.f.slice(0,2).map(function(q){q=String(q);return q.length>22?q.slice(0,22)+'…':q}).join(', ')+(d.f.length>2?' y '+(d.f.length-2)+' más':'')+'. Entra una vez a cada una.';
+t.textContent='Buscando en '+cnt+(cnt===1?' lista':' listas')+' · '+nf(tn)+' elementos';
+if(fl.length){var w2=document.createElement('p');w2.className='muted';w2.style.fontSize='13px';
+w2.textContent='⚠ '+fl.length+(fl.length>1?' listas sin cargar del todo: ':' lista sin cargar del todo: ')+fl.slice(0,2).map(function(q){q=String(q);return q.length>22?q.slice(0,22)+'…':q}).join(', ')+(fl.length>2?' y '+(fl.length-2)+' más':'')+'. Entra una vez a cada una.';
 t.parentNode.insertBefore(w2,t.nextSibling)}
 pinta()});
 inp.oninput=function(){clearTimeout(tmr);tmr=setTimeout(pinta,200)};inp.focus()}
