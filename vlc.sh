@@ -120,8 +120,6 @@ sed -i 's#<script src="extras3.js"></script>#&<script src="inicio.js"></script><
 grep -q 'inicio.js' "$W/index.html"
 sed -i 's#<script src="extras4.js"></script>#&<script src="extras5.js"></script>#' "$W/index.html"
 [ -f www/extras5.js ] && cp www/extras5.js "$W/" || true
-sed -i 's#<script src="extras4.js"></script>#&<script src="extras5.js"></script>#' "$W/index.html"
-[ -f www/extras5.js ] && cp www/extras5.js "$W/" || true
 sed -i 's#<script src="extras5.js"></script>#&<script src="extras6.js"></script>#' "$W/index.html"
 [ -f www/extras6.js ] && cp www/extras6.js "$W/" || true
 # Firma fija: se crea una sola vez y se guarda cifrada en firma.enc
