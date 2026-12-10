@@ -47,4 +47,43 @@ b.onclick=function(ev){ev.stopPropagation();ir(e)};row.appendChild(b)});
 if(old){old.parentNode.insertBefore(d,old);old.remove()}else m.insertBefore(d,m.querySelector('.mm'))}
 new MutationObserver(pinta).observe(vb,{attributes:true,attributeFilter:['class']});
 pinta();
+
+/* Pantalla FAVORITOS: todas las listas juntas, con filtros */
+var st=document.createElement('style');
+st.textContent='#xfv{position:fixed;inset:0;z-index:46;overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 4vw 28px;background:linear-gradient(160deg,#1c62ad,#0b2f5c);color:#fff;font-family:Oswald,Arial,sans-serif}'+
+'#xfv .xt{display:flex;align-items:center;gap:12px}#xfv h2{margin:0;color:#ffcb45;font-size:22px}#xfv h4{margin:16px 0 6px;color:#fff0b8;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+'#xfv .xb{background:#ffcb45;color:#0d3566;border:0;border-radius:10px;padding:8px 14px;font-weight:700;font-size:15px;white-space:nowrap}'+
+'#xfv .xf{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;margin:12px 0 4px}#xfv .xf button{flex:0 0 auto;background:#0f427d;color:#fff;border:1px solid #ffcb4588;border-radius:16px;padding:6px 10px;font-size:13px}#xfv .xf button.on{border-color:#ffcb45;color:#ffcb45;font-weight:700}'+
+'#xfv .xe{display:block;width:100%;text-align:left;background:#0f427d;color:#fff;border:1px solid #ffcb4566;border-radius:12px;padding:12px 14px;margin:6px 0;font-size:17px}'+
+'#xfv button:focus{outline:4px solid #fff;box-shadow:0 0 18px #ffcb45;background:#ffcb45;color:#111}#xfv .xi{margin:10px 0;opacity:.9}';
+document.head.appendChild(st);
+var box=null,after=null,flt='',libre=false;
+function el(t,x,p,c){var e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;if(p)p.appendChild(e);return e}
+function lee(){var S=listas(),act=LS.getItem('mrc.last'),ord=S.slice().sort(function(a,b){return(a.id===act?0:1)-(b.id===act?0:1)});
+return ord.map(function(s){var seen={},it=[];
+jget('mrc.f.'+s.id,[]).forEach(function(x){if(!x||!x.n)return;var t=x.t||'live',k=t+'|'+nz(limp(x.n));if(seen[k])return;seen[k]=1;it.push({x:x,t:t})});
+return{s:s,it:it}}).filter(function(L){return L.it.length})}
+function abrirF(){if(box)return;
+box=el('section','',document.body);box.id='xfv';
+var t=el('div','',box,'xt'),v=el('button','‹ Volver',t,'xb');v.type='button';v.onclick=function(){history.back()};
+el('h2','⭐ Mis favoritos',t);
+var f=el('div','',box,'xf'),c=el('div','',box);flt='';
+function chips(){f.textContent='';[['','Todo'],['live','Canales'],['vod','Películas'],['series','Series']].forEach(function(o){
+var b=el('button',o[1],f);b.type='button';if(flt===o[0])b.className='on';b.onclick=function(){flt=o[0];chips();lista()}})}
+function lista(){c.textContent='';var D=lee(),tot=0;
+D.forEach(function(L){var it=L.it.filter(function(e){return !flt||e.t===flt});if(!it.length)return;tot+=it.length;
+el('h4','📂 '+L.s.name+' ('+it.length+')',c);
+it.forEach(function(e){var b=el('button',(e.t==='vod'?'🎬 ':e.t==='series'?'📺 ':'📡 ')+limp(e.x.n),c,'xe');b.type='button';
+b.onclick=function(){after=function(){ir({x:e.x,t:e.t,id:L.s.id})};history.back()}})});
+if(!tot)el('p',D.length?'No hay favoritos de este tipo.':'Aún no tienes favoritos en ninguna lista.',c,'xi');
+var o=el('button','Ver solo la lista abierta',c,'xe');o.type='button';
+o.onclick=function(){after=function(){libre=true;var q=m.querySelector('.mt[data-a="fav"]');if(q)q.click();libre=false};history.back()}}
+chips();lista();
+history.pushState({v:'browse',xe:1},'');v.focus()}
+window.addEventListener('popstate',function(){if(!box)return;box.remove();box=null;var f=after;after=null;if(f)setTimeout(f,80)});
+window.addEventListener('keydown',function(e){if(box&&e.key==='Escape')history.back()});
+function tomarF(e){if(libre)return;var t=e.target&&e.target.closest&&e.target.closest('#mini [data-a="fav"]');
+if(!t)return;e.stopImmediatePropagation();e.preventDefault();abrirF()}
+document.addEventListener('click',tomarF,true);
+document.addEventListener('keydown',function(e){if(e.key==='Enter'||e.keyCode===13||e.keyCode===23)tomarF(e)},true);
 })();
