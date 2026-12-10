@@ -32,10 +32,17 @@ if(LS.getItem('mrc.last')===L.s.id){tile(x);return}
 inicio(function(){var row=$('srcs')&&$('srcs').children[L.i],b=row&&row.querySelector('button');if(!b)return;b.click();tile(x)})},400)}
 /* Pantalla de busqueda */
 function abrir(){var add=$('add');if(!add)return;add.click();var s=$('sheet');s.textContent='';
-s.innerHTML='<h3>🔎 Buscar en todas mis listas</h3><input id="xq6" placeholder="Película, serie o canal…" autocomplete="off"><p class="muted" id="xn6">Cargando…</p><div id="xr6"></div>';
-var inp=$('xq6');
+s.innerHTML='<h3>🔎 Buscar en todas mis listas</h3><input id="xq6" placeholder="Película, serie o canal…" autocomplete="off"><div id="xf6" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"></div><p class="muted" id="xn6">Cargando…</p><div id="xr6"></div>';
+var inp=$('xq6'),flt='';
+/* Filtros: Todo / Peliculas / Series / Canales */
+function pintaChips(){var f=$('xf6');if(!f)return;f.textContent='';
+[['','Todo'],['vod','🎬 Películas'],['series','📺 Series'],['live','📡 Canales']].forEach(function(c){
+var b=document.createElement('button');b.type='button';b.className='ep s';
+b.style.cssText='display:inline-block;width:auto;flex:0 0 auto;padding:8px 14px;border-radius:20px;font-size:14px'+(flt===c[0]?';border-color:#e8c76a;color:#e8c76a;font-weight:700':'');
+b.textContent=c[1];b.onclick=function(){flt=c[0];pintaChips();pinta()};f.appendChild(b)})}
+pintaChips();
 function pinta(){var r=$('xr6');if(!r||!D)return;r.textContent='';var q=nz(inp.value);if(q.length<2)return;var w=q.split(' '),tot=0;
-D.L.forEach(function(L){var hit=L.it.filter(function(o){return w.every(function(k){return o.n.indexOf(k)>=0})});if(!hit.length)return;
+D.L.forEach(function(L){var hit=L.it.filter(function(o){return(!flt||o.x.t===flt)&&w.every(function(k){return o.n.indexOf(k)>=0})});if(!hit.length)return;
 /* juntar repetidos de la misma lista: "Rambo (1982) x3" */
 var seen={},dd=[];hit.forEach(function(o){var k=o.x.t+'|'+o.n;if(seen[k]){seen[k].c++}else{o.c=1;seen[k]=o;dd.push(o)}});hit=dd;
 hit.sort(function(a,b){return(a.n.indexOf(w[0])===0?0:1)-(b.n.indexOf(w[0])===0?0:1)});tot+=hit.length;
