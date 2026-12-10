@@ -36,7 +36,7 @@ s.innerHTML='<h3>🔎 Buscar en todas mis listas</h3><input id="xq6" placeholder
 var inp=$('xq6'),flt='';
 /* Filtros: Todo / Peliculas / Series / Canales */
 function pintaChips(){var f=$('xf6');if(!f)return;f.textContent='';
-[['','Todo'],['vod','🎬 Películas'],['series','📺 Series'],['live','📡 Canales']].forEach(function(c){
+[['','Todo'],['vod','Películas'],['series','Series'],['live','Canales']].forEach(function(c){
 var b=document.createElement('button');b.type='button';b.className='ep s';
 b.style.cssText='display:inline-block!important;width:auto!important;flex:0 0 auto;margin:0!important;padding:6px 8px!important;border-radius:16px!important;font-size:12px!important;line-height:1.2!important;min-height:0!important;white-space:nowrap'+(flt===c[0]?';border-color:#e8c76a;color:#e8c76a;font-weight:700':'');
 b.textContent=c[1];b.onclick=function(){flt=c[0];pintaChips();pinta()};f.appendChild(b)})}
@@ -48,7 +48,7 @@ var seen={},dd=[];hit.forEach(function(o){var k=o.x.t+'|'+o.n;if(seen[k]){seen[k
 hit.sort(function(a,b){return(a.n.indexOf(w[0])===0?0:1)-(b.n.indexOf(w[0])===0?0:1)});tot+=hit.length;
 var h=document.createElement('h4');h.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap';h.textContent='📂 '+L.s.name+' ('+hit.length+')';r.appendChild(h);
 hit.slice(0,12).forEach(function(o){var b=document.createElement('button');b.type='button';b.className='ep s';
-b.textContent=(o.x.t==='vod'?'🎬 ':o.x.t==='series'?'📺 ':'📡 ')+o.x.n+(o.c>1?'  ×'+o.c:'');b.onclick=function(){ir(L,o.x)};r.appendChild(b)});
+b.textContent=(o.x.t==='vod'?'🎬 ':o.x.t==='series'?'📺 ':'📡 ')+String(o.x.n).replace(/\\/g,'')+(o.c>1?'  ×'+o.c:'');b.onclick=function(){ir(L,o.x)};r.appendChild(b)});
 if(hit.length>12){var p=document.createElement('p');p.className='muted';p.textContent='Hay más: escribe más letras para afinar.';r.appendChild(p)}});
 if(!tot){var p=document.createElement('p');p.className='muted';p.textContent='Sin resultados.';r.appendChild(p)}
 else{var sm=document.createElement('p');sm.className='muted';sm.style.fontSize='13px';sm.textContent=tot+(tot>1?' resultados':' resultado');r.insertBefore(sm,r.firstChild)}}
