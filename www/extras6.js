@@ -20,9 +20,17 @@ if(++n===3){if(got<3)falta.push(s.name);setTimeout(sig,0)}})})}
 else{get(db,s.id,function(t){if(typeof t==='string'){pm(t).forEach(function(x){L.it.push({n:nz(x.n),x:x})})}else falta.push(s.name);setTimeout(sig,0)})}
 })()})}
 /* Ir a un resultado, aunque sea de otra lista */
-function fill(x){var q=$('q');if(!q)return;q.value=x.n;q.dispatchEvent(new Event('input',{bubbles:true}));var n=0,iv=setInterval(function(){
-var c=[].filter.call($('grid').querySelectorAll('.cm'),function(b){var s=b.querySelector('span');return s&&s.textContent.trim()===String(x.n).trim()})[0];
-if(c){clearInterval(iv);c.click()}else if(++n>40)clearInterval(iv)},150)}
+function aviso6(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:12px;right:12px;bottom:24px;z-index:99999;background:#1b1b1b;color:#e8c76a;border:2px solid #e8c76a;border-radius:14px;padding:14px 16px;font-size:16px;text-align:center';document.body.appendChild(d);setTimeout(function(){d.remove()},5000)}
+function fill(x){var q=$('q');if(!q)return;var nom=String(x.n).replace(/\\/g,'').trim(),k=nz(nom),corto=nom.split(/\s+/).slice(0,3).join(' ');
+var set=function(v){q.value=v;q.dispatchEvent(new Event('input',{bubbles:true}))};set(x.n);
+var n=0,iv=setInterval(function(){n++;var g=$('grid');if(!g)return;
+var bs=[].slice.call(g.querySelectorAll('.cm'));
+var tx=function(b){var s=b.querySelector('span');return nz((s||b).textContent)};
+var c=bs.filter(function(b){return tx(b)===k})[0]||bs.filter(function(b){return tx(b).indexOf(k)>=0})[0]||(bs.length===1?bs[0]:null);
+if(c){clearInterval(iv);c.click();return}
+if(n===12)set(x.n);
+if(n===30)set(corto);
+if(n>60){clearInterval(iv);aviso6('No pude abrir "'+nom+'". Búscala en Películas.')}},200)}
 function tile(x){var n=0,iv=setInterval(function(){var m=$('mini'),t=m&&m.querySelector('.mt[data-a="'+x.t+'"]');
 if(t){clearInterval(iv);t.click();setTimeout(function(){fill(x)},350)}else if(++n>50)clearInterval(iv)},150)}
 function inicio(cb,n){var h=$('vHome');if(h&&!h.classList.contains('hidden'))return cb();if((n||0)>8)return;history.back();setTimeout(function(){inicio(cb,(n||0)+1)},300)}
