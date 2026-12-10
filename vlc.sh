@@ -124,13 +124,8 @@ sed -i 's#<script src="extras5.js"></script>#&<script src="extras6.js"></script>
 [ -f www/extras6.js ] && cp www/extras6.js "$W/" || true
 sed -i 's#<script src="extras6.js"></script>#&<script src="extras7.js"></script>#' "$W/index.html"
 [ -f www/extras7.js ] && cp www/extras7.js "$W/" || true
-sed -i 's#<script src="extras4.js"></script>#&<script src="extras5.js"></script>#' "$W/index.html"
-[ -f www/extras5.js ] && cp www/extras5.js "$W/" || true
-sed -i 's#<script src="extras5.js"></script>#&<script src="extras6.js"></script>#' "$W/index.html"
-[ -f www/extras6.js ] && cp www/extras6.js "$W/" || true
-sed -i 's#<script src="extras6.js"></script>#&<script src="extras7.js"></script>#' "$W/index.html"
-[ -f www/extras7.js ] && cp www/extras7.js "$W/" || true
-# Firma fija: se crea una sola vez y se guarda cifrada en firma.enc
+sed -i 's#<script src="extras7.js"></script>#&<script src="extras8.js"></script>#' "$W/index.html"
+[ -f www/extras8.js ] && cp www/extras8.js "$W/" || true
 # Firma fija: se crea una sola vez y se guarda cifrada en firma.enc
 [ ${#CLAVE} -ge 20 ] || { echo "Falta el secreto FIRMA o es muy corto"; exit 1; }
 K="$HOME/firma.keystore"
