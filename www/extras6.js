@@ -39,14 +39,20 @@ D.L.forEach(function(L){var hit=L.it.filter(function(o){return w.every(function(
 /* juntar repetidos de la misma lista: "Rambo (1982) x3" */
 var seen={},dd=[];hit.forEach(function(o){var k=o.x.t+'|'+o.n;if(seen[k]){seen[k].c++}else{o.c=1;seen[k]=o;dd.push(o)}});hit=dd;
 hit.sort(function(a,b){return(a.n.indexOf(w[0])===0?0:1)-(b.n.indexOf(w[0])===0?0:1)});tot+=hit.length;
-var h=document.createElement('h4');h.textContent='📂 '+L.s.name+' ('+hit.length+')';r.appendChild(h);
+var h=document.createElement('h4');h.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap';h.textContent='📂 '+L.s.name+' ('+hit.length+')';r.appendChild(h);
 hit.slice(0,12).forEach(function(o){var b=document.createElement('button');b.type='button';b.className='ep s';
 b.textContent=(o.x.t==='vod'?'🎬 ':o.x.t==='series'?'📺 ':'📡 ')+o.x.n+(o.c>1?'  ×'+o.c:'');b.onclick=function(){ir(L,o.x)};r.appendChild(b)});
 if(hit.length>12){var p=document.createElement('p');p.className='muted';p.textContent='Hay más: escribe más letras para afinar.';r.appendChild(p)}});
-if(!tot){var p=document.createElement('p');p.className='muted';p.textContent='Sin resultados.';r.appendChild(p)}}
+if(!tot){var p=document.createElement('p');p.className='muted';p.textContent='Sin resultados.';r.appendChild(p)}
+else{var sm=document.createElement('p');sm.className='muted';sm.style.fontSize='13px';sm.textContent=tot+(tot>1?' resultados':' resultado');r.insertBefore(sm,r.firstChild)}}
 cargar(function(d){var t=$('xn6');if(!t)return;
 var tn=0;d.L.forEach(function(L){tn+=L.it.length});
-t.textContent=d.f.length?'Aún no cargo todo de: '+d.f.join(', ')+'. Entra una vez a esa lista y a sus apartados. ('+tn+' en total)':'Escribe para buscar en '+d.L.length+' listas ('+tn+' elementos).';pinta()});
+var nf=function(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'.')};
+t.textContent='Buscando en '+d.L.length+(d.L.length===1?' lista':' listas')+' · '+nf(tn)+' elementos';
+if(d.f.length){var w2=document.createElement('p');w2.className='muted';w2.style.fontSize='13px';
+w2.textContent='⚠ '+d.f.length+(d.f.length>1?' listas sin cargar del todo: ':' lista sin cargar del todo: ')+d.f.slice(0,2).map(function(q){q=String(q);return q.length>22?q.slice(0,22)+'…':q}).join(', ')+(d.f.length>2?' y '+(d.f.length-2)+' más':'')+'. Entra una vez a cada una.';
+t.parentNode.insertBefore(w2,t.nextSibling)}
+pinta()});
 inp.oninput=function(){clearTimeout(tmr);tmr=setTimeout(pinta,200)};inp.focus()}
 /* Toma el boton BUSCAR del menu azul (cualquier lista, aunque no tenga peliculas), con toque o con OK del control */
 function tomar(e){var t=e.target&&e.target.closest&&e.target.closest('#mini [data-a="q"]');
