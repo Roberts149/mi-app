@@ -35,7 +35,18 @@ st.textContent=
 /* franja inferior */
 '#mini.xdor .xbad{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 16px 30px}'+
 '#mini.xdor .xplat{color:#ffe9a0;opacity:.85;font-size:14px;letter-spacing:.08em}'+
-'#mini.xdor .xtbtn{border:1px solid #f4c542;border-radius:12px;padding:8px 20px;background:#082a57aa;color:#ffe9a0;font-size:15px}';
+'#mini.xdor .xtbtn{border:1px solid #f4c542;border-radius:12px;padding:8px 20px;background:#082a57aa;color:#ffe9a0;font-size:15px}'+
+/* resto de la app: Listas y ajustes, rejillas y ventanas en azul y dorado */
+'html.xa,html.xa body{background:linear-gradient(180deg,#2f80d0,#0e4a94 45%,#082a57) fixed;color:#fff}'+
+'html.xa .muted{color:#d7e6fa}html.xa .brand{color:#ffe9a0}html.xa .pill{border-color:#f4c542;color:#ffe9a0}'+
+'html.xa .src{background:linear-gradient(165deg,#1d6cc2,#0c3f7f);border:1px solid #f4c542aa;box-shadow:0 6px 14px #031a3a66}html.xa .src b{color:#ffe9a0}'+
+'html.xa button.s,html.xa .chip{background:#0b3a78;color:#ffe9a0;border:1px solid #f4c542}'+
+'html.xa .tabs button.on,html.xa .chip.on{background:linear-gradient(135deg,#fff0b8,#f4c542 55%,#b8841f);color:#0d3566}'+
+'html.xa .top{background:#0b3a78ee}'+
+'html.xa .cm{background:#0f427d;color:#ffe9a0;border:1px solid #f4c54266}'+
+'html.xa .sheet{background:#0b3a78;border:1px solid #f4c542aa}html.xa .sheet h3{color:#ffe9a0}html.xa .sheet h4{color:#f4c542}'+
+'html.xa input,html.xa select{background:#082a57;border:1px solid #f4c54299;color:#fff}'+
+'html.xa #toast{background:#082a57;border-color:#f4c542;color:#ffe9a0}';
 document.head.appendChild(st);
 /* logo dorado en el banner */
 var mb=m.querySelector('.mb');
@@ -55,7 +66,7 @@ m.appendChild(bd);
 /* boton para elegir el tema en Listas y ajustes */
 var bt=document.createElement('button');bt.id='xtema9';bt.type='button';bt.className='s';
 function on(){return LS.getItem(KEY)!=='clasico'}
-function aplica(){var o=on();m.classList.toggle('xdor',o);vb.classList.toggle('xdor',o);bt.textContent='🎨 Tema: '+(o?'Azul y dorado':'Azul clásico')}
+function aplica(){var o=on();m.classList.toggle('xdor',o);vb.classList.toggle('xdor',o);document.documentElement.classList.toggle('xa',o);bt.textContent='🎨 Tema: '+(o?'Azul y dorado':'Azul clásico')}
 function alterna(){try{LS.setItem(KEY,on()?'clasico':'dorado')}catch(e){}aplica();
 var t=$('toast');if(t){t.textContent=on()?'Tema azul y dorado puesto':'Tema azul clásico puesto';t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2400)}}
 bt.onclick=alterna;
