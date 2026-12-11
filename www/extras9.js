@@ -60,7 +60,7 @@ mb.insertBefore(lg.firstChild,mb.firstChild)}
 /* franja inferior: plataformas (solo texto) y cambio rapido de tema */
 var bd=document.createElement('div');bd.className='xbad';
 var pl=document.createElement('div');pl.className='xplat';pl.textContent='Google TV · Fire TV · Android';bd.appendChild(pl);
-var tb=document.createElement('button');tb.type='button';tb.className='xtbtn';tb.textContent='🎨 Cambiar al tema clásico';
+var tb=document.createElement('button');tb.type='button';tb.className='xtbtn';tb.textContent='🎨 Volver al diseño clásico';
 tb.onclick=function(ev){ev.stopPropagation();alterna()};bd.appendChild(tb);
 m.appendChild(bd);
 /* boton para elegir el tema en Listas y ajustes */
