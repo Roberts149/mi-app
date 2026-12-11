@@ -81,9 +81,19 @@ o.onclick=function(){after=function(){libre=true;var q=m.querySelector('.mt[data
 chips();lista();
 history.pushState({v:'browse',xe:1},'');v.focus()}
 window.addEventListener('popstate',function(){if(!box)return;box.remove();box=null;var f=after;after=null;if(f)setTimeout(f,80)});
-window.addEventListener('keydown',function(e){if(box&&e.key==='Escape')history.back()});
+/* Control remoto: flechas para moverse por la pantalla de favoritos */
+function mover(d){var a=[].slice.call(box.querySelectorAll('button')).filter(function(n){return n.getClientRects().length}),c=document.activeElement;
+if(a.indexOf(c)<0){if(a[0])a[0].focus();return}
+var q=c.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,best=null,sc=1e9;
+a.forEach(function(n){if(n===c)return;var p=n.getBoundingClientRect(),dx=p.left+p.width/2-x,dy=p.top+p.height/2-y,al=dx*d[0]+dy*d[1];if(al<=4)return;
+var v=al+Math.abs(d[0]?dy:dx)*2.2;if(v<sc){sc=v;best=n}});
+if(best){best.focus();best.scrollIntoView({block:'nearest'})}}
+window.addEventListener('keydown',function(e){if(!box)return;
+if(e.key==='Escape'){history.back();return}
+var d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!d)return;
+e.preventDefault();e.stopImmediatePropagation();mover(d)},true);
 function tomarF(e){if(libre)return;var t=e.target&&e.target.closest&&e.target.closest('#mini [data-a="fav"]');
 if(!t)return;e.stopImmediatePropagation();e.preventDefault();abrirF()}
 document.addEventListener('click',tomarF,true);
 document.addEventListener('keydown',function(e){if(e.key==='Enter'||e.keyCode===13||e.keyCode===23)tomarF(e)},true);
-})();
+})()
