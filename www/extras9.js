@@ -7,6 +7,9 @@ var st=document.createElement('style');st.id='xdor-st';
 var G='linear-gradient(180deg,#fff6bf,#f4c542 48%,#b8841f)',S='linear-gradient(180deg,#ffffff,#d6e0ee 55%,#8fa6c2)';
 st.textContent=
 '#mini .xtv,#mini .xbad{display:none}'+
+/* nombres largos se parten en lugar de cortarse; margen de seguridad en tele (overscan) */
+'#mini .xc b{overflow-wrap:anywhere}'+
+'@media(min-width:720px){#mini .mh{padding-left:calc(3vw + 18px)!important;padding-right:calc(3vw + 18px)!important}#mini>:not(.mh){margin-left:3vw!important;margin-right:3vw!important}#mini .mc{right:calc(3vw + 14px)!important}}'+
 '#vBrowse.mnu.xdor{background:radial-gradient(ellipse at 50% 0%,#6cc0f7 0%,#2f80d0 36%,#0e4a94 68%,#082a57)}'+
 /* banner */
 '#mini.xdor .mh{border-bottom:4px solid #f4c542;box-shadow:0 6px 18px #031a3a88,0 2px 0 #fff3b0 inset}'+
@@ -51,7 +54,7 @@ tb.onclick=function(ev){ev.stopPropagation();alterna()};bd.appendChild(tb);
 m.appendChild(bd);
 /* boton para elegir el tema en Listas y ajustes */
 var bt=document.createElement('button');bt.id='xtema9';bt.type='button';bt.className='s';
-function on(){return LS.getItem(KEY)==='dorado'}
+function on(){return LS.getItem(KEY)!=='clasico'}
 function aplica(){var o=on();m.classList.toggle('xdor',o);vb.classList.toggle('xdor',o);bt.textContent='🎨 Tema: '+(o?'Azul y dorado':'Azul clásico')}
 function alterna(){try{LS.setItem(KEY,on()?'clasico':'dorado')}catch(e){}aplica();
 var t=$('toast');if(t){t.textContent=on()?'Tema azul y dorado puesto':'Tema azul clásico puesto';t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2400)}}
