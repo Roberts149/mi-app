@@ -1,0 +1,55 @@
+;(function(){
+/* extras9.js - Tema "Azul y dorado" para el menu de inicio (se elige en Listas y ajustes) */
+var LS=window.localStorage,$=function(i){return document.getElementById(i)},m=$('mini'),vb=$('vBrowse'),ad=$('add');
+if(!m||!vb||$('xdor-st'))return;
+var KEY='mrc.tema9';
+var st=document.createElement('style');st.id='xdor-st';
+var G='linear-gradient(180deg,#fff6bf,#f4c542 48%,#b8841f)',S='linear-gradient(180deg,#ffffff,#d6e0ee 55%,#8fa6c2)';
+st.textContent=
+'#mini .xtv,#mini .xbad{display:none}'+
+'#vBrowse.mnu.xdor{background:radial-gradient(ellipse at 50% 0%,#6cc0f7 0%,#2f80d0 36%,#0e4a94 68%,#082a57)}'+
+/* banner */
+'#mini.xdor .mh{border-bottom:4px solid #f4c542;box-shadow:0 6px 18px #031a3a88,0 2px 0 #fff3b0 inset}'+
+'#mini.xdor .mh:before{background:linear-gradient(90deg,#082a57 4%,#082a57bb 42%,#082a5700 78%)}'+
+'#mini.xdor .xtv{display:block;width:clamp(56px,9vw,92px);height:auto;margin:0 0 6px;filter:drop-shadow(0 3px 5px #0009)}'+
+'#mini.xdor h1{background:'+G+';-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 4px #031a3acc)}'+
+'#mini.xdor h1 span{background:'+S+';-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}'+
+'#mini.xdor .ms{color:#ffe9a0}'+
+'#mini.xdor .mc{background:#082a57cc;border:1px solid #f4c542;color:#fff}#mini.xdor .mc b{color:#ffe9a0}'+
+/* menu lateral */
+'#mini.xdor nav{background:linear-gradient(180deg,#0e4a94cc,#082a57dd);border:1px solid #f4c54288;box-shadow:0 6px 16px #031a3a77}'+
+'#mini.xdor nav svg{stroke:#f4c542}'+
+/* botones grandes */
+'#mini.xdor .mt{background:linear-gradient(165deg,#2478cc,#0e4a94 55%,#082a57);box-shadow:inset 0 0 0 2px #f4c542,inset 0 0 0 5px #082a57,inset 0 0 0 6px #f4c54299,0 8px 18px #031a3a99}'+
+'#mini.xdor .mt svg{stroke:#f4c542;filter:drop-shadow(0 2px 3px #0008)}'+
+'#mini.xdor .mt b{color:#fff;text-shadow:0 2px 4px #031a3a}#mini.xdor .mt small{color:#ffe9a0}'+
+'#mini.xdor .mt:focus{box-shadow:0 0 0 3px #fff,0 0 28px #f4c542}'+
+/* filas: mas vistos, favoritos, recientes */
+'#mini.xdor .xcv h2{color:#f4c542;text-shadow:0 2px 4px #031a3a}'+
+'#mini.xdor .xc{box-shadow:inset 0 0 0 2px #f4c542aa}'+
+/* franja inferior */
+'#mini.xdor .xbad{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:6px 16px 28px}'+
+'#mini.xdor .xbad span{border:1px solid #f4c542;border-radius:12px;padding:6px 14px;color:#ffe9a0;background:#082a57aa;font-size:14px;letter-spacing:.04em}';
+document.head.appendChild(st);
+/* logo dorado en el banner */
+var mb=m.querySelector('.mb');
+if(mb){var lg=document.createElement('div');
+lg.innerHTML='<svg class="xtv" viewBox="0 0 120 112" aria-hidden="true"><defs><linearGradient id="xgd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6bf"/><stop offset=".5" stop-color="#f4c542"/><stop offset="1" stop-color="#b8841f"/></linearGradient></defs>'+
+'<path d="M38 18 52 32 66 14" fill="none" stroke="url(#xgd)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'+
+'<rect x="14" y="30" width="92" height="64" rx="14" fill="#0a3a78" stroke="url(#xgd)" stroke-width="7"/>'+
+'<path d="M50 48 78 62 50 76z" fill="url(#xgd)" stroke="none"/>'+
+'<path d="M6 84C30 112 92 114 116 82" fill="none" stroke="url(#xgd)" stroke-width="5" stroke-linecap="round"/></svg>';
+mb.insertBefore(lg.firstChild,mb.firstChild)}
+/* franja inferior con las plataformas */
+var bd=document.createElement('div');bd.className='xbad';
+['Google TV','Fire TV','Android','Edición cascada'].forEach(function(t){var s=document.createElement('span');s.textContent=t;bd.appendChild(s)});
+m.appendChild(bd);
+/* boton para elegir el tema en Listas y ajustes */
+var bt=document.createElement('button');bt.id='xtema9';bt.type='button';bt.className='s';
+function on(){return LS.getItem(KEY)==='dorado'}
+function aplica(){var o=on();m.classList.toggle('xdor',o);vb.classList.toggle('xdor',o);bt.textContent='🎨 Tema: '+(o?'Azul y dorado':'Azul clásico')}
+bt.onclick=function(){try{LS.setItem(KEY,on()?'clasico':'dorado')}catch(e){}aplica();
+var t=$('toast');if(t){t.textContent=on()?'Tema azul y dorado puesto':'Tema azul clásico puesto';t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2400)}};
+if(ad&&ad.parentNode)ad.parentNode.appendChild(bt);
+aplica();
+})();
