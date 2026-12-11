@@ -66,7 +66,7 @@ m.appendChild(bd);
 /* boton para elegir el tema en Listas y ajustes */
 var bt=document.createElement('button');bt.id='xtema9';bt.type='button';bt.className='s';
 function on(){return LS.getItem(KEY)!=='clasico'}
-function aplica(){var o=on();m.classList.toggle('xdor',o);vb.classList.toggle('xdor',o);document.documentElement.classList.toggle('xa',o);bt.textContent='🎨 Tema: '+(o?'Azul y dorado':'Azul clásico')}
+function aplica(){var o=on();m.classList.toggle('xdor',o);vb.classList.toggle('xdor',o);document.documentElement.classList.toggle('xa',o);bt.textContent='🎨 Diseño: '+(o?'Azul y dorado':'Azul clásico')}
 function alterna(){try{LS.setItem(KEY,on()?'clasico':'dorado')}catch(e){}aplica();
 var t=$('toast');if(t){t.textContent=on()?'Tema azul y dorado puesto':'Tema azul clásico puesto';t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2400)}}
 bt.onclick=alterna;
