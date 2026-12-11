@@ -27,6 +27,8 @@ st.textContent=
 /* filas: mas vistos, favoritos, recientes */
 '#mini.xdor .xcv h2{color:#f4c542;text-shadow:0 2px 4px #031a3a}'+
 '#mini.xdor .xc{box-shadow:inset 0 0 0 2px #f4c542aa}'+
+/* celular: banner mas compacto */
+'@media(max-width:719px){#mini.xdor .mh{min-height:0;padding:12px 16px 14px}#mini.xdor .xtv{width:44px;margin-bottom:2px}#mini.xdor h1{font-size:28px}#mini.xdor h1 span{font-size:1.15em}#mini.xdor .ms{font-size:16px}#mini.xdor .mc{margin-bottom:6px}}'+
 /* franja inferior */
 '#mini.xdor .xbad{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:6px 16px 28px}'+
 '#mini.xdor .xbad span{border:1px solid #f4c542;border-radius:12px;padding:6px 14px;color:#ffe9a0;background:#082a57aa;font-size:14px;letter-spacing:.04em}';
