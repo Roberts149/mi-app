@@ -239,3 +239,6 @@ s = s.replace("if (codigo != 7701", "if (codigo == 7702) { guardarPos(datos); re
 open(p, "w", encoding="utf-8").write(s)
 PY
 grep -q 'abrirYRecordar(i, url, app)' "$J"
+# Arreglo: guardar el minuto aunque no venga la duracion
+sed -i 's#ms > 10000 && total > 600000#ms > 10000 \&\& (total == 0 || total > 600000) \&\& !url.contains("/live/")#' "$J"
+grep -q 'total == 0' "$J"
