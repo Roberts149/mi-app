@@ -161,3 +161,42 @@ echo "Firma fija aplicada"
 sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"[^\"]*\"/versionName \"1.${GITHUB_RUN_NUMBER}\"/" android/app/build.gradle
 grep -q "versionCode ${GITHUB_RUN_NUMBER}" android/app/build.gradle
 echo "Version 1.${GITHUB_RUN_NUMBER}"
+# Buscar hablando
+python3 - "$J" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p, encoding="utf-8").read()
+voz = '''super.onCreate(state);
+    getBridge().getWebView().addJavascriptInterface(new Object() {
+      @JavascriptInterface
+      public void hablar() {
+        runOnUiThread(() -> {
+          try {
+            Intent v = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            v.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            v.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "es-MX");
+            startActivityForResult(v, 7701);
+          } catch (Exception e) {
+            aviso("Este aparato no tiene dictado por voz.");
+          }
+        });
+      }
+    }, "MrcVoz");
+'''
+res = '''@Override
+  protected void onActivityResult(int codigo, int resultado, Intent datos) {
+    super.onActivityResult(codigo, resultado, datos);
+    if (codigo != 7701 || resultado != RESULT_OK || datos == null) return;
+    java.util.ArrayList<String> r = datos.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+    if (r == null || r.isEmpty()) return;
+    getBridge().getWebView().evaluateJavascript("window.mrcVoz&&window.mrcVoz(" + org.json.JSONObject.quote(r.get(0)) + ")", null);
+  }
+
+  // Control remoto'''
+assert "super.onCreate(state);" in s and "// Control remoto" in s
+s = s.replace("super.onCreate(state);", voz, 1).replace("// Control remoto", res, 1)
+open(p, "w", encoding="utf-8").write(s)
+PY
+sed -i 's#<script src="extras9.js"></script>#&<script src="extras10.js"></script>#' "$W/index.html"
+cp www/extras10.js "$W/"
+grep -q 'extras10.js' "$W/index.html"
