@@ -200,3 +200,42 @@ PY
 sed -i 's#<script src="extras9.js"></script>#&<script src="extras10.js"></script>#' "$W/index.html"
 cp www/extras10.js "$W/"
 grep -q 'extras10.js' "$W/index.html"
+# Seguir donde quedo
+python3 - "$J" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p, encoding="utf-8").read()
+metodos = '''private void abrirYRecordar(Intent i, String url, String app) {
+    android.content.SharedPreferences g = getSharedPreferences("mrcpos", 0);
+    long ms = g.getLong(url, 0);
+    if (ms > 0) {
+      if (app.equals("com.brouken.player")) i.putExtra("position", (int) ms);
+      else i.putExtra("position", ms);
+    }
+    i.putExtra("return_result", true);
+    g.edit().putString("_ultima", url).apply();
+    startActivityForResult(i, 7702);
+  }
+
+  private void guardarPos(Intent d) {
+    if (d == null || d.getExtras() == null) return;
+    android.content.SharedPreferences g = getSharedPreferences("mrcpos", 0);
+    String url = g.getString("_ultima", "");
+    Object pos = d.getExtras().get("position");
+    if (pos == null) pos = d.getExtras().get("extra_position");
+    Object dur = d.getExtras().get("duration");
+    if (dur == null) dur = d.getExtras().get("extra_duration");
+    long ms = pos instanceof Number ? ((Number) pos).longValue() : 0;
+    long total = dur instanceof Number ? ((Number) dur).longValue() : 0;
+    if ("playback_completion".equals(d.getStringExtra("end_by"))) g.edit().remove(url).apply();
+    else if (ms > 10000 && total > 600000) g.edit().putLong(url, ms).apply();
+  }
+
+  private void aviso(String texto)'''
+assert s.count("startActivity(i);") == 1 and "if (codigo != 7701" in s
+s = s.replace("startActivity(i);", "abrirYRecordar(i, url, app);", 1)
+s = s.replace("private void aviso(String texto)", metodos, 1)
+s = s.replace("if (codigo != 7701", "if (codigo == 7702) { guardarPos(datos); return; }" + chr(10) + "    if (codigo != 7701", 1)
+open(p, "w", encoding="utf-8").write(s)
+PY
+grep -q 'abrirYRecordar(i, url, app)' "$J"
