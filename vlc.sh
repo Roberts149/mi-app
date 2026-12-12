@@ -242,3 +242,7 @@ grep -q 'abrirYRecordar(i, url, app)' "$J"
 # Arreglo: guardar el minuto aunque no venga la duracion
 sed -i 's#ms > 10000 && total > 600000#ms > 10000 \&\& (total == 0 || total > 600000) \&\& !url.contains("/live/")#' "$J"
 grep -q 'total == 0' "$J"
+# Ordenar Listas y ajustes
+sed -i 's#<script src="extras10.js"></script>#&<script src="extras11.js"></script>#' "$W/index.html"
+cp www/extras11.js "$W/"
+grep -q 'extras11.js' "$W/index.html"
