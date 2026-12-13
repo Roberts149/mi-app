@@ -30,6 +30,9 @@ st.textContent='html body.x3 div#xp#xp{background:transparent!important;z-index:
 +'body.x3 #xp .xlg{width:32px;height:32px;font-size:16px}body.x3 #xp button.on{border-color:#d4af37;color:#f4df9b}body.x3 #xp button.on:focus{color:#000}'
 +'body.x3 #xp #x3r button{justify-content:center}'
 +'body.x3.xpm #vid{position:fixed!important;top:0!important;left:62%!important;width:38%!important;height:56%!important}';
+/* Margen para teles que recortan las orillas (solo sin pantalla tactil) */
+st.textContent+='body.x3.tele #x3a,body.x3.tele #x3b{padding-top:4vh;padding-bottom:4vh}body.x3.tele #x3a{width:28%;padding-left:4vw}body.x3.tele #x3b{left:28%;width:34%}body.x3.tele #x3r{padding-right:4vw;padding-bottom:4vh}';
+if(!navigator.maxTouchPoints)document.body.classList.add('tele');
 document.head.appendChild(st);
 var counts={},tm=0;
 function el(t,c,x,p){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(p)p.appendChild(e);return e}
