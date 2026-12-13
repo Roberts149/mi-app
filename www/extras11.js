@@ -46,6 +46,23 @@ function close(){var p=$('xp');if(p)p.remove()}
 /* En vivo: no es pestana de peliculas/series ni un enlace de pelicula (la duracion no sirve: cambia en cada canal) */
 function envivo(){var h=window.__xh,u=v.currentSrc||v.src||'';if(!/^https?:/i.test(u)&&h&&h.url)u=h.url;return !on('vod')&&!on('series')&&!/\/(movie|series)\/|\.(mp4|mkv|avi|mov|m4v)(\?|$)/i.test(u)}
 
+/* Memoria: ultima categoria y canal, por lista */
+function mk(){return 'mrc.x3m.'+(localStorage.getItem('mrc.last')||'')}
+function catOn(){var c=chips.querySelector('.on');return c?c.textContent:''}
+function guarda(n){var c=catOn();if(!n||!c||!on('live'))return;try{localStorage.setItem(mk(),JSON.stringify({c:c,n:n}))}catch(e){}}
+grid.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.card');if(c&&e.isTrusted&&!e.target.closest('.fav'))guarda(name(c))},true);
+/* Cambio de canal con las flechas dentro de una categoria */
+new MutationObserver(function(){var n=cur(),a=chips.querySelector('.on');if(a&&a!==chips.firstElementChild&&cards().some(function(c){return name(c)===n}))guarda(n)}).observe($('pt'),{childList:true,characterData:true,subtree:true});
+function ubica(n,t){var m=$('x3b');if(!m||cur()!==n)return;
+var b=[].filter.call(m.querySelectorAll('button'),function(x){return x.__k===n})[0];
+if(b){b.focus();b.scrollIntoView({block:'center'});var c=$('x3a').querySelector('button.on');if(c)c.scrollIntoView({block:'nearest'});return}
+var more=$('more');if(t<40&&more&&!more.classList.contains('hidden'))more.click();
+if(t<40)setTimeout(function(){ubica(n,t+1)},250)}
+function recuerda(){var x=null;try{x=JSON.parse(localStorage.getItem(mk()))}catch(e){}
+if(!x||x.n!==cur()||!on('live'))return;
+if(catOn()!==x.c){var c=[].filter.call(chips.children,function(y){return y.textContent===x.c})[0];if(!c)return;c.click()}
+setTimeout(function(){ubica(x.n,0)},300)}
+
 /* Cantidad de canales por categoria, leida de la lista guardada */
 function count(){counts={};var id=localStorage.getItem('mrc.last');if(!id)return;
 var r=indexedDB.open('mrc',1);r.onsuccess=function(){var s=r.result.transaction('c').objectStore('c');
@@ -66,7 +83,7 @@ cards().forEach(function(c,i){var k=name(c),b=el('button',k===cur()?'cur':'',nul
 el('i','',i+1,b);var g=el('div','xlg',k.charAt(0).toUpperCase(),b),im=c.querySelector('img');
 if(im&&im.src){var x=new Image();x.onload=function(){g.textContent='';g.style.backgroundImage='url("'+x.src.replace(/"/g,'%22')+'")'};x.src=im.src}
 el('span','',k,b);var f=c.querySelector('.fav');if(f&&f.textContent==='★')el('i','','★',b);
-b.onclick=function(){var z=cards().filter(function(y){return name(y)===k})[0];if(z&&window.MRC_pick)window.MRC_pick(z,b)};
+b.onclick=function(){guarda(k);var z=cards().filter(function(y){return name(y)===k})[0];if(z&&window.MRC_pick)window.MRC_pick(z,b)};
 if(k===cur())sel=b;if(fn===k)b.focus()});
 var more=$('more');if(more&&!more.classList.contains('hidden')){var mb=el('button','','▼ Más canales',m);mb.type='button';mb.onclick=function(){more.click()}}
 if(!m.children.length)el('p','',on('fav')?'Sin favoritos todavía':'Cargando…',m);
@@ -79,7 +96,7 @@ var h=r.querySelector('b'),p=r.querySelector('p');if(h.textContent!==cur())h.tex
 function build(){var o=el('div','',null,null);o.id='xp';el('div','',null,o).id='x3a';el('div','',null,o).id='x3b';
 var r=el('div','',null,o);r.id='x3r';el('b','','',r);el('p','','',r);var f=el('button','','⛶ Pantalla completa',r);f.type='button';f.onclick=close;
 document.body.appendChild(o);cats();chans();info();count();
-var s=$('x3b').querySelector('button.cur')||$('x3b').querySelector('button');if(s)s.focus()}
+var s=$('x3b').querySelector('button.cur')||$('x3b').querySelector('button');if(s)s.focus();recuerda()}
 
 /* Cambia el panel viejo por la guia cuando hay espacio y es TV en vivo */
 function cambiar(){var p=$('xp'),a=document.activeElement;
