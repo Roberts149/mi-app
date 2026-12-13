@@ -40,6 +40,8 @@ function tab(t){return document.querySelector('#tabs button[data-t="'+t+'"]')}
 function on(t){var b=tab(t);return b&&b.classList.contains('on')}
 function mine(){return !!$('x3a')}
 function close(){var p=$('xp');if(p)p.remove()}
+/* En vivo: no es pestana de peliculas/series ni un enlace de pelicula (la duracion no sirve: cambia en cada canal) */
+function envivo(){var h=window.__xh,u=v.currentSrc||v.src||'';if(!/^https?:/i.test(u)&&h&&h.url)u=h.url;return !on('vod')&&!on('series')&&!/\/(movie|series)\/|\.(mp4|mkv|avi|mov|m4v)(\?|$)/i.test(u)}
 
 /* Cantidad de canales por categoria, leida de la lista guardada */
 function count(){counts={};var id=localStorage.getItem('mrc.last');if(!id)return;
@@ -75,9 +77,11 @@ document.body.appendChild(o);cats();chans();info();count();
 var s=$('x3b').querySelector('button.cur')||$('x3b').querySelector('button');if(s)s.focus()}
 
 /* Cambia el panel viejo por la guia cuando hay espacio y es TV en vivo */
-new MutationObserver(function(){var p=$('xp');
-if(p&&p.querySelector('.l')&&window.innerWidth>window.innerHeight&&(v.duration===Infinity||isNaN(v.duration))&&chips.children.length){p.remove();build()}
-document.body.classList.toggle('x3',mine())}).observe(document.body,{childList:true});
+function cambiar(){var p=$('xp'),a=document.activeElement;
+if(p&&p.querySelector('.l')&&window.innerWidth>window.innerHeight&&envivo()&&!(a&&a.tagName==='INPUT')){p.remove();build()}
+document.body.classList.toggle('x3',mine())}
+new MutationObserver(cambiar).observe(document.body,{childList:true});
+setInterval(cambiar,500);
 new MutationObserver(function(){if(!mine())return;clearTimeout(tm);tm=setTimeout(function(){cats();chans()},150)}).observe(grid,{childList:true});
 setInterval(function(){if(mine())info()},700);
 window.addEventListener('resize',function(){if(mine()&&window.innerWidth<window.innerHeight)close()});
