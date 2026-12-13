@@ -78,8 +78,13 @@ if(!on('live'))add('*live','📺 TV en vivo',false,0,function(){tab('live').clic
 [].forEach.call(chips.children,function(c){var n=c.textContent;add(n,n,c.classList.contains('on'),counts[n],function(){c.click()})});
 }
 
+/* En Favoritos la guia muestra solo canales en vivo */
+function novivo(){var o={},a=[];try{a=JSON.parse(localStorage.getItem('mrc.f.'+JSON.parse(localStorage.getItem('mrc.last'))))||[]}catch(e){}
+if(!a.length)try{a=JSON.parse(localStorage.getItem('mrc.f.'+localStorage.getItem('mrc.last')))||[]}catch(e){}
+a.forEach(function(x){if(x.t==='vod'||x.t==='series'||/\/(movie|series)\/|\.(mp4|mkv|avi)(\?|$)/i.test(x.u||''))o[String(x.n).trim()]=1});return o}
+
 function chans(){var m=$('x3b');if(!m)return;var had=m.contains(document.activeElement),fn=had?document.activeElement.__k:null;m.textContent='';var sel=null;
-cards().forEach(function(c,i){var k=name(c),b=el('button',k===cur()?'cur':'',null,m);b.type='button';b.__k=k;
+var no=on('fav')?novivo():{},i=-1;cards().forEach(function(c){var k=name(c);if(no[k])return;i++;var b=el('button',k===cur()?'cur':'',null,m);b.type='button';b.__k=k;
 el('i','',i+1,b);var g=el('div','xlg',k.charAt(0).toUpperCase(),b),im=c.querySelector('img');
 if(im&&im.src){var x=new Image();x.onload=function(){g.textContent='';g.style.backgroundImage='url("'+x.src.replace(/"/g,'%22')+'")'};x.src=im.src}
 el('span','',k,b);var f=c.querySelector('.fav');if(f&&f.textContent==='★')el('i','','★',b);
