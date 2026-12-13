@@ -19,11 +19,11 @@ else if(typeof d==='string'){var nom='';d.split(/\r?\n/).forEach(function(r){var
 }catch(e){}setTimeout(sig,0)}})()}}
 /* La app pregunta que direccion usar */
 window.MRC_alt=function(x){return R&&R.url&&x&&String(x.n).trim()===R.n?R.url:null};
-function rendirse(){R.done=true;R.url=null;window.MRC_rescate=false;pm.textContent='No se pudo reproducir. Cascadito no encontró otra señal.'}
+function rendirse(){R.done=true;R.url=null;window.MRC_rescate=true;pm.textContent='No se pudo reproducir. No encontré otra señal: prueba VLC ▶';aviso('🛟 No encontré otra señal. Me quedo en este canal.')}
 function probar(){var r=R;if(!r||cur()!==r.n)return;var vp=$('vPlayer');if(vp&&vp.classList.contains('hidden')){window.MRC_rescate=false;R=null;return}
 var c=r.lista.shift();while(c&&c.url===r.mala)c=r.lista.shift();
-if(!c||r.n2++>=5||!window.MRC_go){rendirse();return}
-r.url=c.url;r.de=c.lista;window.MRC_go()}
+if(!c||r.n2++>=3||!window.MRC_go){rendirse();return}
+r.url=c.url;r.de=c.lista;aviso('🛟 Probando señal '+r.n2+' de 3…');window.MRC_go()}
 new MutationObserver(function(){if((pm.textContent||'').indexOf('No se pudo reproducir')!==0)return;var n=cur();if(!n)return;
 if(R&&R.n===n){if(R.done||!R.lista)return;window.MRC_rescate=true;pm.textContent='🛟 Probando otra señal…';setTimeout(probar,200);return}
 var mala=v.currentSrc||v.getAttribute('src')||(window.__xh&&window.__xh.url)||'';
