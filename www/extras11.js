@@ -56,8 +56,10 @@ s.get(id).onsuccess=function(ev){String(ev.target.result||'').split('\n').forEac
 function cats(){var a=$('x3a');if(!a)return;var had=a.contains(document.activeElement),ft=had?document.activeElement.__k:null;a.textContent='';
 function add(k,label,sel,n,fn){var b=el('button',sel?'on':'',null,a);b.type='button';b.__k=k;el('span','',label,b);if(n)el('i','',n,b);b.onclick=fn;if(ft===k)b.focus()}
 add('*fav','⭐ Favoritos',on('fav'),0,function(){tab('fav').click()});
+/* Fuera de En vivo (Recientes, Favoritos) no hay categorias: boton para volver a ellas */
+if(!on('live'))add('*live','📺 TV en vivo',false,0,function(){tab('live').click()});
 [].forEach.call(chips.children,function(c){var n=c.textContent;add(n,n,c.classList.contains('on'),counts[n],function(){c.click()})});
-if(on('fav'))add('*live','📺 En vivo',false,0,function(){tab('live').click()})}
+}
 
 function chans(){var m=$('x3b');if(!m)return;var had=m.contains(document.activeElement),fn=had?document.activeElement.__k:null;m.textContent='';var sel=null;
 cards().forEach(function(c,i){var k=name(c),b=el('button',k===cur()?'cur':'',null,m);b.type='button';b.__k=k;
