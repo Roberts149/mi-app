@@ -74,6 +74,8 @@ if(best){best.classList.add('xfoco');best.focus();best.scrollIntoView({block:'ne
 window.addEventListener('keydown',function(e){
 if(vp.classList.contains('hidden')||$('intro')||!$('modal').classList.contains('hidden'))return;
 var k=e.key,d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k],ok=k==='Enter'||k===' ',p=panel();
+/* OK del control abre el boton amarillo del Rescate */
+if((ok||e.keyCode===23)&&!p&&!on&&!e.repeat&&window.MRC_ya&&window.MRC_ya()){e.preventDefault();e.stopImmediatePropagation();return}
 if(!d&&!ok)return;
 if(!p&&!on&&d)return;
 e.preventDefault();e.stopImmediatePropagation();
