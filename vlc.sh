@@ -51,6 +51,12 @@ public class MainActivity extends BridgeActivity {
               for (String app : lista) {
                 try {
                   i.setPackage(app);
+                  // Nova se queda en negro con .m3u8: a Nova se le manda el canal en .ts
+                  String u = url;
+                  if (app.equals("org.courville.nova") && u.contains("/live/") && u.endsWith(".m3u8")) {
+                    u = u.substring(0, u.length() - 5) + ".ts";
+                  }
+                  i.setDataAndType(Uri.parse(u), "video/*");
                   i.removeExtra("position");
                   if (ms > 0) {
                     if (app.equals("com.brouken.player")) i.putExtra("position", (int) ms);
