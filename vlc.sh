@@ -271,3 +271,8 @@ grep -q 'MRC_go=function' "$W/index.html"
 grep -q 'MRC_alt(x))||urlOf' "$W/index.html"
 grep -q 'extras12.js' "$W/index.html"
 grep -q 'MRC_rescate)return' "$W/extras3.js"
+
+# Navidad
+sed -i 's#<script src="extras12.js"></script>#&<script src="extras13.js"></script>#' "$W/index.html"
+cp www/extras13.js "$W/"
+grep -q 'extras13.js' "$W/index.html"
