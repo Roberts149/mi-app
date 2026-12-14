@@ -31,7 +31,7 @@ else if(typeof d==='string'){var nom='';d.split(/\r?\n/).forEach(function(r){var
 /* La app pregunta que direccion usar */
 window.MRC_alt=function(x){if(R&&R.done&&!R.ok)R.ult=null;
 return R&&R.url&&x&&String(x.n).trim()===R.n?R.url:null};
-function rendirse(){R.done=true;R.ult=R.url;R.url=null;window.MRC_rescate=true;pm.textContent='No se pudo reproducir. No encontré otra señal: abro el otro reproductor en 8 segundos…';aviso('🛟 No encontré otra señal. Probaré con VLC o Just.');
+function rendirse(){R.done=true;R.ult=R.url;R.url=null;window.MRC_rescate=true;pm.textContent='No se pudo reproducir. No encontré otra señal: abro el otro reproductor en 8 segundos…';aviso('🛟 No encontré otra señal. Probaré con otro reproductor.');
 var r=R;setTimeout(function(){afuera(r)},8000)}
 /* Sin senal: abrir solo en el reproductor elegido (VLC, Just o Nova) */
 function real(){var u=v.currentSrc||v.getAttribute('src')||'';if(!/^https?:/i.test(u)&&window.__xh&&window.__xh.url)u=window.__xh.url;return u}
@@ -46,12 +46,18 @@ if(window.__xaway)window.__xaway();$('px').click();
 setTimeout(function(){window.MrcVlc.abrir(u)},600)}
 function ya(){if(!R||cur()!==R.n||!visible())return;var u=real()||R.orig;if(!/^https?:/i.test(u))return;apunta(R.n,u);salir(u)}
 function afuera(r){if(R!==r||suena())return;ya()}
-var BT=document.createElement('button');BT.textContent='▶ Abrir en VLC ya';
+var BT=document.createElement('button');BT.textContent='▶ Abrir fuera ya';
 BT.style.cssText='display:none;position:fixed;left:50%;bottom:12%;transform:translateX(-50%);z-index:100000;background:#ffca45;color:#05183a;border:0;border-radius:12px;padding:14px 22px;font-size:18px;font-weight:bold';
 BT.onclick=ya;document.body.appendChild(BT);
-if(window.innerWidth>window.innerHeight)BT.textContent+=' (OK)';
+var TV=window.innerWidth>window.innerHeight;
+/* El boton dice el reproductor elegido */
+function rotulo(){var n={nova:'Nova',just:'Just Player',vlc:'VLC'}[window.localStorage.getItem('mrc.player')];
+var t=(n?'▶ Abrir en '+n+' ya':'▶ Abrir fuera ya')+(TV?' (OK)':'');if(BT.textContent!==t)BT.textContent=t}
+/* Mientras busca senal: solo Volver, nombre, aviso y boton */
+var CS=document.createElement('style');CS.textContent='body.mrcres #pl .bar>*:not(#px):not(#pt),body.mrcres #xban{display:none!important}';document.head.appendChild(CS);
 window.MRC_ya=function(){if(BT.style.display!=='block'||!visible()||document.body.classList.contains('x3')||$('xp'))return false;ya();return true};
-setInterval(function(){BT.style.display=R&&!R.ok&&cur()===R.n&&visible()&&!suena()?'block':'none'},500);
+setInterval(function(){var si=!!(R&&!R.ok&&cur()===R.n&&visible()&&!suena());rotulo();BT.style.display=si?'block':'none';
+document.body.classList.toggle('mrcres',si&&!R.done)},500);
 new MutationObserver(function(){var n=cur(),g=lee()[n];if(!g||Date.now()-g.t>259200000)return;
 aviso('🛟 Este canal abre mejor fuera. Abriendo…');
 setTimeout(function(){if(cur()!==n||!visible())return;if(suena()){apunta(n);return}salir(g.u)},3000)}).observe($('pt'),{childList:true,characterData:true,subtree:true});
