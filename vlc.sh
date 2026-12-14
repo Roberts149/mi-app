@@ -251,6 +251,11 @@ grep -q 'extras11.js' "$W/index.html"
 # Paciencia: durante el rescate cada intento espera 20 segundos
 sed -i 's#P.tm=setTimeout(nx,10000)#P.tm=setTimeout(nx,window.MRC_rescate?20000:10000)#' "$W/index.html"
 grep -q 'MRC_rescate?20000' "$W/index.html"
+# Que la reconexion no corte la espera ni borre el aviso
+sed -i 's#tok===P.tok\&\&v.readyState<3#&\&\&document.getElementById("pm").textContent.indexOf("No se pudo")!==0#' "$W/index.html"
+sed -i 's#start()}},12000)#start()}},window.MRC_rescate?25000:12000)#' "$W/index.html"
+grep -q 'indexOf("No se pudo")!==0' "$W/index.html"
+grep -q 'MRC_rescate?25000' "$W/index.html"
 sed -i 's#function start(){var x=P.list\[P.i\];#window.MRC_go=function(){start()};&#' "$W/index.html"
 sed -i "s#u=urlOf(x),isH=#u=(window.MRC_alt\&\&window.MRC_alt(x))||urlOf(x),isH=#" "$W/index.html"
 sed -i 's#if(v.readyState>=2&&!v.paused&&v.currentTime>0)return;#if(window.MRC_rescate)return;&#' "$W/extras3.js"
