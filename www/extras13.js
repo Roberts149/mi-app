@@ -6,7 +6,10 @@ var st=d.createElement('style');
 st.textContent='.nv{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4}'
 +'.nv i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:nvc linear infinite}'
 +'@keyframes nvc{to{transform:translate3d(30px,110vh,0)}}'
-+'.nvs{color:#fff6d0;font:700 clamp(17px,4vw,30px) Georgia,serif;margin:16px 0 0}';
++'.nvs{color:#fff6d0;font:700 clamp(17px,4vw,30px) Georgia,serif;margin:16px 0 0}'
+/* En pantallas anchas (TV) la entrada se compacta para que todo quepa */
++'@media (orientation:landscape){#intro .mas{width:auto;height:24vh}#intro .tag{margin-top:8px}'
++'#intro .nvs{margin-top:10px;font-size:clamp(15px,3vw,28px)}#intro .go{margin-top:12px}}';
 d.head.appendChild(st);
 
 function nieve(donde){
