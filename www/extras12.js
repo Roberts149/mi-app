@@ -35,17 +35,24 @@ function rendirse(){R.done=true;R.ult=R.url;R.url=null;window.MRC_rescate=true;p
 var r=R;setTimeout(function(){afuera(r)},8000)}
 /* Sin senal: abrir solo en el reproductor elegido (VLC, Just o Nova) */
 function real(){var u=v.currentSrc||v.getAttribute('src')||'';if(!/^https?:/i.test(u)&&window.__xh&&window.__xh.url)u=window.__xh.url;return u}
-function afuera(r){var pl=$('pl'),px=$('px');
-if(R!==r||cur()!==r.n||!pl||!pl.offsetWidth||!px||!window.MrcVlc)return;
-if(!v.paused&&v.readyState>=3)return;
-/* Tocar el mismo boton VLC que funciona a mano */
-var b=$('bvlc');if(b&&/^https?:/i.test(v.currentSrc||v.src)){R=null;window.MRC_rescate=false;if(AV)AV.remove();b.click();return}
-var u=real();if(!/^https?:/i.test(u))u=r.orig;if(!/^https?:/i.test(u))return;
-R=null;window.MRC_rescate=false;if(AV)AV.remove();
-if(window.__xaway)window.__xaway();
-try{v.pause()}catch(e){}try{if(window.__xh)window.__xh.stopLoad()}catch(e){}
-px.click();
+function visible(){var p=$('pl');return !!(p&&p.offsetWidth&&$('px')&&window.MrcVlc)}
+function suena(){return !v.paused&&v.readyState>=3}
+/* Canales que solo abren fuera: se recuerdan 3 dias */
+function lee(){try{return JSON.parse(window.localStorage.getItem('mrc_fuera'))||{}}catch(e){return{}}}
+function apunta(n,u){var m=lee();if(u)m[n]={u:u,t:Date.now()};else delete m[n];try{window.localStorage.setItem('mrc_fuera',JSON.stringify(m))}catch(e){}}
+/* Hace lo mismo que el boton VLC a mano */
+function salir(u){R=null;window.MRC_rescate=false;if(AV)AV.remove();BT.style.display='none';
+if(window.__xaway)window.__xaway();$('px').click();
 setTimeout(function(){window.MrcVlc.abrir(u)},600)}
+function ya(){if(!R||cur()!==R.n||!visible())return;var u=real()||R.orig;if(!/^https?:/i.test(u))return;apunta(R.n,u);salir(u)}
+function afuera(r){if(R!==r||suena())return;ya()}
+var BT=document.createElement('button');BT.textContent='▶ Abrir en VLC ya';
+BT.style.cssText='display:none;position:fixed;left:50%;bottom:12%;transform:translateX(-50%);z-index:100000;background:#ffca45;color:#05183a;border:0;border-radius:12px;padding:14px 22px;font-size:18px;font-weight:bold';
+BT.onclick=ya;document.body.appendChild(BT);
+setInterval(function(){BT.style.display=R&&!R.ok&&cur()===R.n&&visible()&&!suena()?'block':'none'},500);
+new MutationObserver(function(){var n=cur(),g=lee()[n];if(!g||Date.now()-g.t>259200000)return;
+aviso('🛟 Este canal abre mejor fuera. Abriendo…');
+setTimeout(function(){if(cur()!==n||!visible())return;if(suena()){apunta(n);return}salir(g.u)},3000)}).observe($('pt'),{childList:true,characterData:true,subtree:true});
 function probar(){var r=R;if(!r||cur()!==r.n)return;var vp=$('vPlayer');if(vp&&vp.classList.contains('hidden')){window.MRC_rescate=false;R=null;return}
 var c=r.lista.shift();while(c&&c.url===r.mala)c=r.lista.shift();
 if(!c||r.n2++>=3||!window.MRC_go){rendirse();return}
