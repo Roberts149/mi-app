@@ -49,6 +49,8 @@ function afuera(r){if(R!==r||suena())return;ya()}
 var BT=document.createElement('button');BT.textContent='▶ Abrir en VLC ya';
 BT.style.cssText='display:none;position:fixed;left:50%;bottom:12%;transform:translateX(-50%);z-index:100000;background:#ffca45;color:#05183a;border:0;border-radius:12px;padding:14px 22px;font-size:18px;font-weight:bold';
 BT.onclick=ya;document.body.appendChild(BT);
+if(window.innerWidth>window.innerHeight)BT.textContent+=' (OK)';
+window.MRC_ya=function(){if(BT.style.display!=='block'||!visible()||document.body.classList.contains('x3')||$('xp'))return false;ya();return true};
 setInterval(function(){BT.style.display=R&&!R.ok&&cur()===R.n&&visible()&&!suena()?'block':'none'},500);
 new MutationObserver(function(){var n=cur(),g=lee()[n];if(!g||Date.now()-g.t>259200000)return;
 aviso('🛟 Este canal abre mejor fuera. Abriendo…');
