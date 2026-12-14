@@ -31,7 +31,19 @@ else if(typeof d==='string'){var nom='';d.split(/\r?\n/).forEach(function(r){var
 /* La app pregunta que direccion usar */
 window.MRC_alt=function(x){if(R&&R.done&&!R.ok)R.ult=null;
 return R&&R.url&&x&&String(x.n).trim()===R.n?R.url:null};
-function rendirse(){R.done=true;R.ult=R.url;R.url=null;window.MRC_rescate=true;pm.textContent='No se pudo reproducir. No encontré otra señal: prueba VLC ▶';aviso('🛟 No encontré otra señal. Me quedo en este canal.')}
+function rendirse(){R.done=true;R.ult=R.url;R.url=null;window.MRC_rescate=true;pm.textContent='No se pudo reproducir. No encontré otra señal: abro el otro reproductor en 8 segundos…';aviso('🛟 No encontré otra señal. Probaré con VLC o Just.');
+var r=R;setTimeout(function(){afuera(r)},8000)}
+/* Sin senal: abrir solo en el reproductor elegido (VLC, Just o Nova) */
+function real(){var u=v.currentSrc||v.getAttribute('src')||'';if(!/^https?:/i.test(u)&&window.__xh&&window.__xh.url)u=window.__xh.url;return u}
+function afuera(r){var pl=$('pl'),px=$('px');
+if(R!==r||cur()!==r.n||!pl||!pl.offsetWidth||!px||!window.MrcVlc)return;
+if(!v.paused&&v.readyState>=3)return;
+var u=r.orig||real();if(!/^https?:/i.test(u))return;
+R=null;window.MRC_rescate=false;if(AV)AV.remove();
+if(window.__xaway)window.__xaway();
+try{v.pause()}catch(e){}try{if(window.__xh)window.__xh.stopLoad()}catch(e){}
+px.click();
+setTimeout(function(){window.MrcVlc.abrir(u)},600)}
 function probar(){var r=R;if(!r||cur()!==r.n)return;var vp=$('vPlayer');if(vp&&vp.classList.contains('hidden')){window.MRC_rescate=false;R=null;return}
 var c=r.lista.shift();while(c&&c.url===r.mala)c=r.lista.shift();
 if(!c||r.n2++>=3||!window.MRC_go){rendirse();return}
@@ -39,7 +51,7 @@ r.url=c.url;r.de=c.lista;r.id=c.id;aviso('🛟 Probando señal '+r.n2+' de 3…'
 new MutationObserver(function(){if((pm.textContent||'').indexOf('No se pudo reproducir')!==0)return;var n=cur();if(!n)return;
 if(R&&R.n===n){if(R.done||!R.lista)return;window.MRC_rescate=true;pm.textContent='🛟 Probando otra señal…';setTimeout(probar,200);return}
 var mala=v.currentSrc||v.getAttribute('src')||(window.__xh&&window.__xh.url)||'';
-R={n:n,n2:0,mala:mala};var r=R;window.MRC_rescate=true;pm.textContent='🛟 Cascadito busca la señal…';
+R={n:n,n2:0,mala:mala,orig:real()};var r=R;window.MRC_rescate=true;pm.textContent='🛟 Cascadito busca la señal…';
 buscar(n,function(l){if(R!==r||cur()!==n)return;r.lista=l;probar()})}).observe(pm,{childList:true,characterData:true,subtree:true});
 new MutationObserver(function(){if(R&&cur()!==R.n){R=null;window.MRC_rescate=false}}).observe(pt,{childList:true,characterData:true,subtree:true});
 v.addEventListener('playing',function(){if(!R)return;
