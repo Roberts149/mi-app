@@ -23,6 +23,7 @@ public class PlayerActivity extends Activity {
   private ExoPlayer player;
   private PlayerView pv;
   private TextView tit;
+  private boolean botones = false; // true cuando bajaste a los botones (engrane)
 
   @Override
   protected void onCreate(Bundle estado) {
@@ -67,7 +68,12 @@ public class PlayerActivity extends Activity {
     raiz.addView(tit, lp);
     pv.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener) vis -> {
       tit.setVisibility(vis == View.VISIBLE ? View.VISIBLE : View.GONE);
-      if (vis != View.VISIBLE) pv.requestFocus();
+      if (vis != View.VISIBLE) {
+        botones = false;
+        pv.requestFocus();
+      } else {
+        quitarAnteriorSiguiente();
+      }
     });
 
     setContentView(raiz);
@@ -84,6 +90,9 @@ public class PlayerActivity extends Activity {
         .setMediaSourceFactory(new DefaultMediaSourceFactory(http))
         .build();
     pv.setPlayer(player);
+    pv.setShowPreviousButton(false);
+    pv.setShowNextButton(false);
+    quitarAnteriorSiguiente();
     player.addListener(new Player.Listener() {
       @Override
       public void onPlayerError(PlaybackException e) {
@@ -97,6 +106,17 @@ public class PlayerActivity extends Activity {
     player.setPlayWhenReady(true);
     pv.requestFocus();
     pv.showController();
+  }
+
+  // Esconde los botones anterior y siguiente (en una pelicula solo mandaban al inicio)
+  private void quitarAnteriorSiguiente() {
+    String[] nombres = {"exo_prev", "exo_next"};
+    for (String n : nombres) {
+      int id = getResources().getIdentifier(n, "id", getPackageName());
+      if (id == 0) continue;
+      View v = pv.findViewById(id);
+      if (v != null) v.setVisibility(View.GONE);
+    }
   }
 
   private void ocultarBarras() {
@@ -113,15 +133,21 @@ public class PlayerActivity extends Activity {
   }
 
   // Control remoto: izquierda/derecha adelantan o atrasan, OK pausa y muestra controles.
-  // Si bajas a los botones (engrane), las flechas se mueven entre botones.
+  // Flecha abajo: pasas a los botones (engrane) y las flechas se mueven entre ellos; flecha arriba regresa.
   @Override
   public boolean dispatchKeyEvent(KeyEvent e) {
     if (pv != null && player != null) {
       int k = e.getKeyCode();
       boolean flecha = k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT;
       boolean ok = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER;
-      View f = getCurrentFocus();
-      boolean libre = f == null || f == pv || !pv.isControllerFullyVisible();
+      boolean visible = pv.isControllerFullyVisible();
+      if (e.getAction() == KeyEvent.ACTION_DOWN) {
+        // Flecha abajo con los controles a la vista: pasas a moverte entre botones
+        if (k == KeyEvent.KEYCODE_DPAD_DOWN && visible) botones = true;
+        // Flecha arriba: vuelves al modo adelantar/atrasar
+        if (k == KeyEvent.KEYCODE_DPAD_UP) botones = false;
+      }
+      boolean libre = !botones || !visible;
       if (libre && (flecha || ok)) {
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
           if (flecha) {
