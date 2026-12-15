@@ -51,7 +51,7 @@ BT.style.cssText='display:none;position:fixed;left:50%;bottom:12%;transform:tran
 BT.onclick=ya;document.body.appendChild(BT);
 var TV=window.innerWidth>window.innerHeight;
 /* El boton dice el reproductor elegido */
-function rotulo(){var n={nova:'Nova',just:'Just Player',vlc:'VLC'}[window.localStorage.getItem('mrc.player')];
+function rotulo(){var n={nova:'Nova',just:'Just Player',vlc:'VLC',exo:'Integrado'}[window.localStorage.getItem('mrc.player')];
 var t=(n?'▶ Abrir en '+n+' ya':'▶ Abrir fuera ya')+(TV?' (OK)':'');if(BT.textContent!==t)BT.textContent=t}
 /* Mientras busca senal: solo Volver, nombre, aviso y boton */
 var CS=document.createElement('style');CS.textContent='body.mrcres #pl .bar>*:not(#px):not(#pt),body.mrcres #xban{display:none!important}';document.head.appendChild(CS);
