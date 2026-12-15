@@ -1,3 +1,4 @@
+
 import android.app.Activity;
 import android.graphics.Color;
 import android.net.Uri;
@@ -36,11 +37,20 @@ public class PlayerActivity extends Activity {
 
     FrameLayout raiz = new FrameLayout(this);
     raiz.setBackgroundColor(Color.BLACK);
+    // Margen de seguridad: muchas teles recortan los bordes de la imagen
+    android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+    int mx = (int) (dm.widthPixels * 0.05f);
+    int my = (int) (dm.heightPixels * 0.05f);
+    raiz.setPadding(mx, my, mx, my);
 
     pv = new PlayerView(this);
     pv.setFocusable(true);
     pv.setControllerShowTimeoutMs(4000);
     pv.setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS);
+    pv.setShowPreviousButton(false);
+    pv.setShowNextButton(false);
+    pv.setShowRewindButton(true);
+    pv.setShowFastForwardButton(true);
     raiz.addView(pv, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
     // Titulo arriba: aparece junto con los controles (al presionar OK)
@@ -55,8 +65,10 @@ public class PlayerActivity extends Activity {
     tit.setPadding(pad * 2, pad, pad * 2, pad);
     FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP);
     raiz.addView(tit, lp);
-    pv.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener) vis ->
-        tit.setVisibility(vis == View.VISIBLE ? View.VISIBLE : View.GONE));
+    pv.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener) vis -> {
+      tit.setVisibility(vis == View.VISIBLE ? View.VISIBLE : View.GONE);
+      if (vis != View.VISIBLE) pv.requestFocus();
+    });
 
     setContentView(raiz);
     ocultarBarras();
@@ -67,6 +79,8 @@ public class PlayerActivity extends Activity {
         .setConnectTimeoutMs(15000)
         .setReadTimeoutMs(20000);
     player = new ExoPlayer.Builder(this)
+        .setSeekBackIncrementMs(10000)
+        .setSeekForwardIncrementMs(30000)
         .setMediaSourceFactory(new DefaultMediaSourceFactory(http))
         .build();
     pv.setPlayer(player);
@@ -98,9 +112,35 @@ public class PlayerActivity extends Activity {
     if (tiene) ocultarBarras();
   }
 
-  // Control remoto: OK muestra titulo y controles; flechas mueven la barra
+  // Control remoto: izquierda/derecha adelantan o atrasan, OK pausa y muestra controles.
+  // Si bajas a los botones (engrane), las flechas se mueven entre botones.
   @Override
   public boolean dispatchKeyEvent(KeyEvent e) {
+    if (pv != null && player != null) {
+      int k = e.getKeyCode();
+      boolean flecha = k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT;
+      boolean ok = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER;
+      View f = getCurrentFocus();
+      boolean libre = f == null || f == pv || !pv.isControllerFullyVisible();
+      if (libre && (flecha || ok)) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN) {
+          if (flecha) {
+            boolean atras = k == KeyEvent.KEYCODE_DPAD_LEFT;
+            long paso = e.getRepeatCount() > 6 ? 60000 : (atras ? 10000 : 30000);
+            long pos = player.getCurrentPosition() + (atras ? -paso : paso);
+            long dur = player.getDuration();
+            if (pos < 0) pos = 0;
+            if (dur > 0 && pos > dur - 1000) pos = dur - 1000;
+            player.seekTo(pos);
+            pv.showController();
+          } else if (e.getRepeatCount() == 0) {
+            player.setPlayWhenReady(!player.getPlayWhenReady());
+            pv.showController();
+          }
+        }
+        return true;
+      }
+    }
     if (pv != null && pv.dispatchKeyEvent(e)) return true;
     return super.dispatchKeyEvent(e);
   }
