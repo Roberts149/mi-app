@@ -31,7 +31,7 @@ public class PlayerActivity extends Activity {
   private TextView tit;
   private String url;
   private boolean botones = false; // true cuando bajaste a los botones (engrane)
-  private int ajuste = 0;          // 0 ajustar, 1 zoom, 2 llenar
+  private int ajuste = 0;          // 0 normal, 1-3 zoom 115/133/150%, 4 estirar
   private boolean listo = false;   // true cuando ya empezo a reproducir (para recordar lo que elijas)
   private final Handler h = new Handler(Looper.getMainLooper());
   private final Runnable cadaRato = new Runnable() {
@@ -112,7 +112,7 @@ public class PlayerActivity extends Activity {
     quitarAnteriorSiguiente();
 
     aplicarPreferencias();
-    ajuste = getSharedPreferences("mrcexo", 0).getInt("ajuste", 0);
+    ajuste = getSharedPreferences("mrcexo", 0).getInt("zoomnivel", 0);
     aplicarAjuste(false);
     player.addListener(new Player.Listener() {
       @Override
@@ -186,22 +186,29 @@ public class PlayerActivity extends Activity {
     ed.apply();
   }
 
-  // Tamano de pantalla: ajustar (completa), zoom (recorta bordes), llenar (estira)
+  // Tamano de pantalla: normal, tres niveles de zoom (quitan las barras negras que ya trae la
+  // pelicula) y estirar. El zoom agranda la imagen y recorta los costados.
   private void aplicarAjuste(boolean avisar) {
+    float z = 1f;
+    int modo = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT;
     String nombre;
-    if (ajuste == 1) {
-      pv.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
-      nombre = "Zoom (recorta los bordes)";
-    } else if (ajuste == 2) {
-      pv.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL);
-      nombre = "Llenar (estira la imagen)";
-    } else {
-      pv.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT);
-      nombre = "Ajustar (imagen completa)";
+    if (ajuste == 1) { z = 1.15f; nombre = "Zoom 115%"; }
+    else if (ajuste == 2) { z = 1.33f; nombre = "Zoom 133%"; }
+    else if (ajuste == 3) { z = 1.5f; nombre = "Zoom 150%"; }
+    else if (ajuste == 4) { modo = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL; nombre = "Estirar (llena la pantalla)"; }
+    else { nombre = "Normal"; }
+    pv.setResizeMode(modo);
+    View v = null;
+    int id = getResources().getIdentifier("exo_content_frame", "id", getPackageName());
+    if (id != 0) v = pv.findViewById(id);
+    if (v == null) v = pv.getVideoSurfaceView();
+    if (v != null) {
+      v.setScaleX(z);
+      v.setScaleY(z);
     }
     if (avisar) {
       Toast.makeText(this, "Pantalla: " + nombre, Toast.LENGTH_SHORT).show();
-      getSharedPreferences("mrcexo", 0).edit().putInt("ajuste", ajuste).apply();
+      getSharedPreferences("mrcexo", 0).edit().putInt("zoomnivel", ajuste).apply();
     }
   }
 
@@ -259,7 +266,7 @@ public class PlayerActivity extends Activity {
       }
       if (k == KeyEvent.KEYCODE_DPAD_UP && !visible) {
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
-          ajuste = (ajuste + 1) % 3;
+          ajuste = (ajuste + 1) % 5;
           aplicarAjuste(true);
         }
         return true;
