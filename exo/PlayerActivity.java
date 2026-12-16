@@ -31,6 +31,7 @@ public class PlayerActivity extends Activity {
   private TextView tit;
   private String url;
   private boolean botones = false; // true cuando bajaste a los botones (engrane)
+  private int ajuste = 0;          // 0 ajustar, 1 zoom, 2 llenar
   private boolean listo = false;   // true cuando ya empezo a reproducir (para recordar lo que elijas)
   private final Handler h = new Handler(Looper.getMainLooper());
   private final Runnable cadaRato = new Runnable() {
@@ -111,6 +112,8 @@ public class PlayerActivity extends Activity {
     quitarAnteriorSiguiente();
 
     aplicarPreferencias();
+    ajuste = getSharedPreferences("mrcexo", 0).getInt("ajuste", 0);
+    aplicarAjuste(false);
     player.addListener(new Player.Listener() {
       @Override
       public void onPlayerError(PlaybackException e) {
@@ -183,6 +186,25 @@ public class PlayerActivity extends Activity {
     ed.apply();
   }
 
+  // Tamano de pantalla: ajustar (completa), zoom (recorta bordes), llenar (estira)
+  private void aplicarAjuste(boolean avisar) {
+    String nombre;
+    if (ajuste == 1) {
+      pv.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
+      nombre = "Zoom (recorta los bordes)";
+    } else if (ajuste == 2) {
+      pv.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL);
+      nombre = "Llenar (estira la imagen)";
+    } else {
+      pv.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT);
+      nombre = "Ajustar (imagen completa)";
+    }
+    if (avisar) {
+      Toast.makeText(this, "Pantalla: " + nombre, Toast.LENGTH_SHORT).show();
+      getSharedPreferences("mrcexo", 0).edit().putInt("ajuste", ajuste).apply();
+    }
+  }
+
   private void guardarPos() {
     if (player == null || url == null) return;
     SharedPreferences g = getSharedPreferences("mrcpos", 0);
@@ -222,6 +244,7 @@ public class PlayerActivity extends Activity {
   }
 
   // Control remoto: izquierda/derecha adelantan o atrasan, OK pausa y muestra controles.
+  // Flecha arriba (controles ocultos): cambia el tamano de pantalla.
   // Flecha abajo: pasas a los botones (engrane) y las flechas se mueven entre ellos; flecha arriba regresa.
   @Override
   public boolean dispatchKeyEvent(KeyEvent e) {
@@ -233,6 +256,13 @@ public class PlayerActivity extends Activity {
       if (e.getAction() == KeyEvent.ACTION_DOWN) {
         if (k == KeyEvent.KEYCODE_DPAD_DOWN && visible) botones = true;
         if (k == KeyEvent.KEYCODE_DPAD_UP) botones = false;
+      }
+      if (k == KeyEvent.KEYCODE_DPAD_UP && !visible) {
+        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+          ajuste = (ajuste + 1) % 3;
+          aplicarAjuste(true);
+        }
+        return true;
       }
       boolean libre = !botones || !visible;
       if (libre && (flecha || ok)) {
