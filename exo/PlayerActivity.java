@@ -1,8 +1,11 @@
 
 import android.app.Activity;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -10,26 +13,39 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
+import androidx.media3.common.TrackSelectionOverride;
+import androidx.media3.common.TrackSelectionParameters;
 import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.ui.PlayerView;
 
-// Reproductor integrado de MRCASCADAS IPTV (Media3 ExoPlayer) - paso 1
+// Reproductor integrado de MRCASCADAS IPTV (Media3 ExoPlayer)
 public class PlayerActivity extends Activity {
   private ExoPlayer player;
   private PlayerView pv;
   private TextView tit;
+  private String url;
   private boolean botones = false; // true cuando bajaste a los botones (engrane)
+  private boolean listo = false;   // true cuando ya empezo a reproducir (para recordar lo que elijas)
+  private final Handler h = new Handler(Looper.getMainLooper());
+  private final Runnable cadaRato = new Runnable() {
+    @Override
+    public void run() {
+      guardarPos();
+      h.postDelayed(this, 15000);
+    }
+  };
 
   @Override
   protected void onCreate(Bundle estado) {
     super.onCreate(estado);
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-    String url = getIntent().getStringExtra("url");
+    url = getIntent().getStringExtra("url");
     String titulo = getIntent().getStringExtra("titulo");
     if (url == null || url.isEmpty()) {
       finish();
@@ -93,6 +109,8 @@ public class PlayerActivity extends Activity {
     pv.setShowPreviousButton(false);
     pv.setShowNextButton(false);
     quitarAnteriorSiguiente();
+
+    aplicarPreferencias();
     player.addListener(new Player.Listener() {
       @Override
       public void onPlayerError(PlaybackException e) {
@@ -100,12 +118,83 @@ public class PlayerActivity extends Activity {
             "No se pudo reproducir (" + e.getErrorCodeName() + "). Prueba otro reproductor en Listas y ajustes.",
             Toast.LENGTH_LONG).show();
       }
+
+      @Override
+      public void onPlaybackStateChanged(int estadoReprod) {
+        if (estadoReprod == Player.STATE_READY) listo = true;
+      }
+
+      // Recuerda el audio y los subtitulos que elijas en el engrane
+      @Override
+      public void onTrackSelectionParametersChanged(TrackSelectionParameters p) {
+        if (!listo) return;
+        recordarEleccion(p);
+      }
     });
-    player.setMediaItem(MediaItem.fromUri(Uri.parse(url)));
+
+    // Seguir donde quedo (misma memoria "mrcpos" que usan VLC, Nova y Just Player)
+    long inicio = getSharedPreferences("mrcpos", 0).getLong(url, 0);
+    if (inicio > 10000) {
+      player.setMediaItem(MediaItem.fromUri(Uri.parse(url)), inicio);
+      long seg = inicio / 1000;
+      String t = seg >= 3600
+          ? String.format("%d:%02d:%02d", seg / 3600, (seg % 3600) / 60, seg % 60)
+          : String.format("%d:%02d", seg / 60, seg % 60);
+      Toast.makeText(this, "Continuando desde " + t, Toast.LENGTH_SHORT).show();
+    } else {
+      player.setMediaItem(MediaItem.fromUri(Uri.parse(url)));
+    }
     player.prepare();
     player.setPlayWhenReady(true);
     pv.requestFocus();
     pv.showController();
+    h.postDelayed(cadaRato, 15000);
+  }
+
+  // Audio en espanol y subtitulos apagados, o lo ultimo que elegiste
+  private void aplicarPreferencias() {
+    SharedPreferences e = getSharedPreferences("mrcexo", 0);
+    String audio = e.getString("audio", "es");
+    String sub = e.getString("sub", "off");
+    TrackSelectionParameters.Builder b = player.getTrackSelectionParameters().buildUpon()
+        .setPreferredAudioLanguage(audio);
+    if (sub.equals("off")) {
+      b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true);
+    } else {
+      b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).setPreferredTextLanguage(sub);
+    }
+    player.setTrackSelectionParameters(b.build());
+  }
+
+  private void recordarEleccion(TrackSelectionParameters p) {
+    String audio = null;
+    String sub = null;
+    for (TrackSelectionOverride o : p.overrides.values()) {
+      if (o.mediaTrackGroup.length == 0) continue;
+      String lang = o.mediaTrackGroup.getFormat(0).language;
+      if (lang == null) lang = "und";
+      if (o.mediaTrackGroup.type == C.TRACK_TYPE_AUDIO) audio = lang;
+      if (o.mediaTrackGroup.type == C.TRACK_TYPE_TEXT) sub = lang;
+    }
+    SharedPreferences.Editor ed = getSharedPreferences("mrcexo", 0).edit();
+    if (audio == null) ed.remove("audio"); else ed.putString("audio", audio);
+    if (p.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT) || sub == null) ed.putString("sub", "off");
+    else ed.putString("sub", sub);
+    ed.apply();
+  }
+
+  private void guardarPos() {
+    if (player == null || url == null) return;
+    SharedPreferences g = getSharedPreferences("mrcpos", 0);
+    long pos = player.getCurrentPosition();
+    long dur = player.getDuration();
+    if (player.getPlaybackState() == Player.STATE_ENDED || (dur > 0 && pos > dur * 0.97)) {
+      g.edit().remove(url).apply();
+      return;
+    }
+    if (pos > 10000 && (dur <= 0 || dur > 600000) && !url.contains("/live/") && !player.isCurrentMediaItemLive()) {
+      g.edit().putLong(url, pos).apply();
+    }
   }
 
   // Esconde los botones anterior y siguiente (en una pelicula solo mandaban al inicio)
@@ -142,9 +231,7 @@ public class PlayerActivity extends Activity {
       boolean ok = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER;
       boolean visible = pv.isControllerFullyVisible();
       if (e.getAction() == KeyEvent.ACTION_DOWN) {
-        // Flecha abajo con los controles a la vista: pasas a moverte entre botones
         if (k == KeyEvent.KEYCODE_DPAD_DOWN && visible) botones = true;
-        // Flecha arriba: vuelves al modo adelantar/atrasar
         if (k == KeyEvent.KEYCODE_DPAD_UP) botones = false;
       }
       boolean libre = !botones || !visible;
@@ -174,12 +261,16 @@ public class PlayerActivity extends Activity {
   @Override
   protected void onStop() {
     super.onStop();
+    h.removeCallbacks(cadaRato);
+    guardarPos();
     if (player != null) player.pause();
   }
 
   @Override
   protected void onDestroy() {
+    h.removeCallbacks(cadaRato);
     if (player != null) {
+      guardarPos();
       player.release();
       player = null;
     }
