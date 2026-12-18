@@ -1,6 +1,7 @@
+
 {
-  "appId": "com.mrcascadas.iptv",
-  "appName": "MRCASCADAS IPTV",
+  "appId": "com.mrcascadas.iptvmaxplus",
+  "appName": "MRCASCADAS IPTV MAX +",
   "webDir": "www",
   "android": {
     "allowMixedContent": true
