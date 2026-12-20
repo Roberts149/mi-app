@@ -285,3 +285,8 @@ SRV_ESC=$(printf '%s' "$SERVIDOR" | sed 's#[&|\\]#\\&#g')
 sed -i "s|__SERVIDOR__|$SRV_ESC|" "$W/extras14.js"
 grep -q 'extras14.js' "$W/index.html"
 ! grep -q '__SERVIDOR__' "$W/extras14.js"
+
+# Clave TMDB opcional: si existe el secreto TMDB, la app la pone sola en cada aparato
+SRV_T=$(printf '%s' "$TMDB" | sed 's#[&|\\]#\\&#g')
+sed -i "s|__TMDB__|$SRV_T|" "$W/extras14.js"
+! grep -q '__TMDB__' "$W/extras14.js"
