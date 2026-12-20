@@ -276,3 +276,12 @@ grep -q 'MRC_rescate)return' "$W/extras3.js"
 sed -i 's#<script src="extras12.js"></script>#&<script src="extras13.js"></script>#' "$W/index.html"
 cp www/extras13.js "$W/"
 grep -q 'extras13.js' "$W/index.html"
+
+# Entrada sencilla (nombre, usuario y contraseña); el servidor viene del secreto SERVIDOR
+if [ -z "$SERVIDOR" ]; then echo "Falta el secreto SERVIDOR en GitHub"; exit 1; fi
+sed -i 's#<script src="extras13.js"></script>#&<script src="extras14.js"></script>#' "$W/index.html"
+cp www/extras14.js "$W/"
+SRV_ESC=$(printf '%s' "$SERVIDOR" | sed 's#[&|\\]#\\&#g')
+sed -i "s|__SERVIDOR__|$SRV_ESC|" "$W/extras14.js"
+grep -q 'extras14.js' "$W/index.html"
+! grep -q '__SERVIDOR__' "$W/extras14.js"
