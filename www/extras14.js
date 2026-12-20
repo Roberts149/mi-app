@@ -63,7 +63,7 @@ function mostrar(){
       var s={id:'s'+Date.now(),name:nom,type:'x',server:SERVIDOR,user:us,pass:pw};
       LS.setItem('mrc.s',JSON.stringify([s]));
       LS.setItem('mrc.last',s.id);
-      LS.setItem('mrc.nombre',nom);
+      LS.setItem('mrc.name',nom.slice(0,24));   /* el saludo Bienvenido usa este nombre */
       location.reload();
     }).catch(function(e){
       ir.disabled=false;
