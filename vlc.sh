@@ -290,3 +290,8 @@ grep -q 'extras14.js' "$W/index.html"
 SRV_T=$(printf '%s' "$TMDB" | sed 's#[&|\\]#\\&#g')
 sed -i "s|__TMDB__|$SRV_T|" "$W/extras14.js"
 ! grep -q '__TMDB__' "$W/extras14.js"
+
+# Inicio compacto para tele (extras15.js)
+sed -i 's#<script src="extras14.js"></script>#&<script src="extras15.js"></script>#' "$W/index.html"
+cp www/extras15.js "$W/"
+grep -q 'extras15.js' "$W/index.html"
