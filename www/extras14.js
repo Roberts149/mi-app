@@ -1,7 +1,10 @@
 ;(function(){
 /* extras14.js - Entrada sencilla: nombre, usuario y contraseña (solo la primera vez) */
 var SERVIDOR='__SERVIDOR__';
+var TMDB='__TMDB__';
 var d=document,LS=window.localStorage;
+/* clave TMDB: se pone sola en los aparatos que no la tienen (sinopsis, Tendencias, Sorpréndeme) */
+try{if(!LS.getItem('mrc.tmdb')&&/^[\w.\-]{20,}$/.test(TMDB))LS.setItem('mrc.tmdb',TMDB)}catch(e){}
 if(!/^https?:\/\//i.test(SERVIDOR))return;          /* compilado sin servidor: no hace nada */
 function lista(){try{return JSON.parse(LS.getItem('mrc.s')||'[]')}catch(e){return[]}}
 if(lista().length)return;                           /* este aparato ya tiene lista: todo sigue igual */
