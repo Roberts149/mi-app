@@ -15,16 +15,16 @@ var css='@media (min-width:720px) and (orientation:landscape){'
 var s=document.createElement('style');s.textContent=css;document.head.appendChild(s);
 
 /* las tarjetas van primero; las filas de favoritos y recientes se quedan abajo */
-var Q='(min-width:720px) and (orientation:landscape)';
+var Q='(min-width:720px) and (orientation:landscape)',F='.xcv,.xrc,.xmv';  /* filas: continuar viendo/favoritos, recientes, mas vistos */
 function hijo(m,sel){for(var i=0;i<m.children.length;i++){var c=m.children[i];if(c.matches&&c.matches(sel))return c}return null}
 function mover(){
   var m=document.getElementById('mini');if(!m)return;
   if(!window.matchMedia||!window.matchMedia(Q).matches)return;
   var mm=hijo(m,'.mm');if(!mm)return;
   var k=[].slice.call(m.children),i=k.indexOf(mm),antes=[];
-  for(var j=0;j<i;j++)if(k[j].matches&&k[j].matches('.xcv'))antes.push(k[j]);
+  for(var j=0;j<i;j++)if(k[j].matches&&k[j].matches(F))antes.push(k[j]);
   antes.forEach(function(f){
-    var cola=mm;while(cola.nextElementSibling&&cola.nextElementSibling.matches('.xcv'))cola=cola.nextElementSibling;
+    var cola=mm;while(cola.nextElementSibling&&cola.nextElementSibling.matches(F))cola=cola.nextElementSibling;
     m.insertBefore(f,cola.nextSibling);
   });
 }
