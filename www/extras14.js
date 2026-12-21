@@ -67,6 +67,7 @@ function mostrar(){
       LS.setItem('mrc.s',JSON.stringify([s]));
       LS.setItem('mrc.last',s.id);
       LS.setItem('mrc.name',nom.slice(0,24));   /* el saludo Bienvenido usa este nombre */
+      if(!LS.getItem('mrc.player'))LS.setItem('mrc.player','exo');   /* aparato nuevo: reproductor Integrado por defecto */
       location.reload();
     }).catch(function(e){
       ir.disabled=false;
