@@ -33,6 +33,7 @@ public class PlayerActivity extends Activity {
   private boolean botones = false; // true cuando bajaste a los botones (engrane)
   private int ajuste = 0;          // 0 normal, 1-3 zoom 115/133/150%, 4 estirar
   private boolean listo = false;   // true cuando ya empezo a reproducir (para recordar lo que elijas)
+  private int intentos = 0;       // reintentos automaticos cuando un canal en vivo se corta
   private final Handler h = new Handler(Looper.getMainLooper());
   private final Runnable cadaRato = new Runnable() {
     @Override
@@ -117,6 +118,23 @@ public class PlayerActivity extends Activity {
     player.addListener(new Player.Listener() {
       @Override
       public void onPlayerError(PlaybackException e) {
+        // Canal en vivo: reintenta solo (3 veces) antes de avisar; la 2a vez prueba la otra forma (.ts o .m3u8)
+        boolean vivo = url.contains("/live/") || player.isCurrentMediaItemLive();
+        if (vivo && intentos < 3) {
+          intentos++;
+          final String destino = (intentos == 2) ? alternar(url) : url;
+          Toast.makeText(PlayerActivity.this, "Reintentando (" + intentos + " de 3)...", Toast.LENGTH_SHORT).show();
+          h.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+              if (player == null) return;
+              player.setMediaItem(MediaItem.fromUri(Uri.parse(destino)));
+              player.prepare();
+              player.setPlayWhenReady(true);
+            }
+          }, 1500);
+          return;
+        }
         Toast.makeText(PlayerActivity.this,
             "No se pudo reproducir (" + e.getErrorCodeName() + "). Prueba otro reproductor en Listas y ajustes.",
             Toast.LENGTH_LONG).show();
@@ -124,7 +142,7 @@ public class PlayerActivity extends Activity {
 
       @Override
       public void onPlaybackStateChanged(int estadoReprod) {
-        if (estadoReprod == Player.STATE_READY) listo = true;
+        if (estadoReprod == Player.STATE_READY) { listo = true; intentos = 0; }
       }
 
       // Recuerda el audio y los subtitulos que elijas en el engrane
@@ -152,6 +170,13 @@ public class PlayerActivity extends Activity {
     pv.requestFocus();
     pv.showController();
     h.postDelayed(cadaRato, 15000);
+  }
+
+  // Canal Xtream: la misma senal se puede pedir como .ts o como .m3u8
+  private String alternar(String u) {
+    if (u.endsWith(".m3u8")) return u.substring(0, u.length() - 5) + ".ts";
+    if (u.endsWith(".ts")) return u.substring(0, u.length() - 3) + ".m3u8";
+    return u;
   }
 
   // Audio en espanol y subtitulos apagados, o lo ultimo que elegiste
