@@ -70,6 +70,7 @@ public class PlayerActivity extends Activity {
     pv.setShowNextButton(false);
     pv.setShowRewindButton(true);
     pv.setShowFastForwardButton(true);
+    pv.setShowSubtitleButton(true); // boton CC: aparece solo si la pelicula trae subtitulos
     raiz.addView(pv, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
     // Titulo arriba: aparece junto con los controles (al presionar OK)
@@ -280,6 +281,15 @@ public class PlayerActivity extends Activity {
   // Flecha abajo: pasas a los botones (engrane) y las flechas se mueven entre ellos; flecha arriba regresa.
   @Override
   public boolean dispatchKeyEvent(KeyEvent e) {
+    // Atras con los controles a la vista: solo los esconde (como tocar la pantalla). Con controles ocultos, sale.
+    if (pv != null && player != null && e.getKeyCode() == KeyEvent.KEYCODE_BACK && pv.isControllerFullyVisible()) {
+      if (e.getAction() == KeyEvent.ACTION_DOWN) {
+        botones = false;
+        pv.hideController();
+        pv.requestFocus();
+      }
+      return true;
+    }
     if (pv != null && player != null) {
       int k = e.getKeyCode();
       boolean flecha = k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT;
