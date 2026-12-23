@@ -295,3 +295,8 @@ sed -i "s|__TMDB__|$SRV_T|" "$W/extras14.js"
 sed -i 's#<script src="extras14.js"></script>#&<script src="extras15.js"></script>#' "$W/index.html"
 cp www/extras15.js "$W/"
 grep -q 'extras15.js' "$W/index.html"
+
+# Segunda lista (opcional): si existe el secreto SERVIDOR2, la entrada sencilla tambien la prueba
+SRV2=$(printf '%s' "$SERVIDOR2" | sed 's#[&|\\]#\\&#g')
+sed -i "s|__SERVIDOR2__|$SRV2|" "$W/extras14.js"
+! grep -q '__SERVIDOR2__' "$W/extras14.js"
