@@ -84,7 +84,7 @@ jobs:
               open(sx,'w').write(s)
           PY
       - run: npx cap sync android
-      - {run: bash vlc.sh, env: {CLAVE: "${{ secrets.FIRMA }}", SERVIDOR: "${{ secrets.SERVIDOR }}", TMDB: "${{ secrets.TMDB }}"}}
+      - {run: bash vlc.sh, env: {CLAVE: "${{ secrets.FIRMA }}", SERVIDOR: "${{ secrets.SERVIDOR }}", TMDB: "${{ secrets.TMDB }}", SERVIDOR2: "${{ secrets.SERVIDOR2 }}"}}
       - run: bash exo.sh
       - run: sed -i "1i window.MRC_V=${{ github.run_number }};" android/app/src/main/assets/public/inicio.js
       - name: Compilar
