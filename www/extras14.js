@@ -1,11 +1,13 @@
 ;(function(){
 /* extras14.js - Entrada sencilla: nombre, usuario y contraseña (solo la primera vez) */
 var SERVIDOR='__SERVIDOR__';
+var SERVIDOR2='__SERVIDOR2__';   /* segunda lista (opcional): se prueba si el usuario no existe en la primera */
 var TMDB='__TMDB__';
 var d=document,LS=window.localStorage;
 /* clave TMDB: se pone sola en los aparatos que no la tienen (sinopsis, Tendencias, Sorpréndeme) */
 try{if(!LS.getItem('mrc.tmdb')&&/^[\w.\-]{20,}$/.test(TMDB))LS.setItem('mrc.tmdb',TMDB)}catch(e){}
-if(!/^https?:\/\//i.test(SERVIDOR))return;          /* compilado sin servidor: no hace nada */
+var SRVS=[SERVIDOR,SERVIDOR2].filter(function(x){return /^https?:\/\//i.test(x)});
+if(!SRVS.length)return;                             /* compilado sin servidor: no hace nada */
 function lista(){try{return JSON.parse(LS.getItem('mrc.s')||'[]')}catch(e){return[]}}
 if(lista().length)return;                           /* este aparato ya tiene lista: todo sigue igual */
 
@@ -58,12 +60,25 @@ function mostrar(){
     var nom=n.value.trim(),us=u.value.trim(),pw=p.value;
     if(!nom||!us||!pw){msg('Completa tu nombre, usuario y contraseña.');return}
     ir.disabled=true;msg('Comprobando…');
-    http(SERVIDOR+'/player_api.php?username='+encodeURIComponent(us)+'&password='+encodeURIComponent(pw))
-    .then(function(t){
-      var r=JSON.parse(t),i=r&&r.user_info;
-      if(!i||Number(i.auth)!==1)throw new Error('USR');
-      if(i.status&&String(i.status).toLowerCase()!=='active')throw new Error('INACT');
-      var s={id:'s'+Date.now(),name:nom,type:'x',server:SERVIDOR,user:us,pass:pw};
+    var huboRed=false;
+    function probar(k){
+      if(k>=SRVS.length)return Promise.reject(new Error(huboRed?'RED':'USR'));
+      var srv=SRVS[k];
+      return http(srv+'/player_api.php?username='+encodeURIComponent(us)+'&password='+encodeURIComponent(pw))
+      .then(function(t){
+        var r=JSON.parse(t),i=r&&r.user_info;
+        if(!i||Number(i.auth)!==1)throw new Error('USR');
+        if(i.status&&String(i.status).toLowerCase()!=='active')throw new Error('INACT');
+        return srv;
+      }).catch(function(e){
+        if(e.message==='INACT')throw e;
+        if(e.message!=='USR')huboRed=true;
+        return probar(k+1);
+      });
+    }
+    probar(0)
+    .then(function(srv){
+      var s={id:'s'+Date.now(),name:nom,type:'x',server:srv,user:us,pass:pw};
       LS.setItem('mrc.s',JSON.stringify([s]));
       LS.setItem('mrc.last',s.id);
       LS.setItem('mrc.name',nom.slice(0,24));   /* el saludo Bienvenido usa este nombre */
