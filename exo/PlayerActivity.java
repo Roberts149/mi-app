@@ -34,6 +34,8 @@ public class PlayerActivity extends Activity {
   private int ajuste = 0;          // 0 normal, 1-3 zoom 115/133/150%, 4 estirar
   private boolean listo = false;   // true cuando ya empezo a reproducir (para recordar lo que elijas)
   private int intentos = 0;       // reintentos automaticos cuando un canal en vivo se corta
+  private String[] canNombres, canUrls;   // canales cercanos, para pasar de uno a otro
+  private int canI = -1;
   private final Handler h = new Handler(Looper.getMainLooper());
   private final Runnable cadaRato = new Runnable() {
     @Override
@@ -49,6 +51,14 @@ public class PlayerActivity extends Activity {
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     url = getIntent().getStringExtra("url");
     String titulo = getIntent().getStringExtra("titulo");
+    canNombres = getIntent().getStringArrayExtra("can_n");
+    canUrls = getIntent().getStringArrayExtra("can_u");
+    canI = getIntent().getIntExtra("can_i", -1);
+    if (canNombres == null || canUrls == null || canNombres.length != canUrls.length || canNombres.length < 2 || canI < 0 || canI >= canUrls.length) {
+      canNombres = null;
+      canUrls = null;
+      canI = -1;
+    }
     if (url == null || url.isEmpty()) {
       finish();
       return;
@@ -171,6 +181,22 @@ public class PlayerActivity extends Activity {
     pv.requestFocus();
     pv.showController();
     h.postDelayed(cadaRato, 15000);
+  }
+
+  // Pasa al canal siguiente (+1) o anterior (-1) de la lista, sin salir del reproductor
+  private void cambiarCanal(int paso) {
+    if (canUrls == null || player == null) return;
+    int n = canUrls.length;
+    canI = ((canI + paso) % n + n) % n;
+    url = canUrls[canI];
+    intentos = 0;
+    listo = false;
+    tit.setText(canNombres[canI]);
+    player.setMediaItem(MediaItem.fromUri(Uri.parse(url)));
+    player.prepare();
+    player.setPlayWhenReady(true);
+    pv.showController();
+    Toast.makeText(this, canNombres[canI], Toast.LENGTH_SHORT).show();
   }
 
   // Canal Xtream: la misma senal se puede pedir como .ts o como .m3u8
@@ -309,7 +335,9 @@ public class PlayerActivity extends Activity {
       boolean libre = !botones || !visible;
       if (libre && (flecha || ok)) {
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
-          if (flecha) {
+          if (flecha && canUrls != null && (url.contains("/live/") || player.isCurrentMediaItemLive())) {
+            if (e.getRepeatCount() == 0) cambiarCanal(k == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
+          } else if (flecha) {
             boolean atras = k == KeyEvent.KEYCODE_DPAD_LEFT;
             long paso = e.getRepeatCount() > 6 ? 60000 : (atras ? 10000 : 30000);
             long pos = player.getCurrentPosition() + (atras ? -paso : paso);
