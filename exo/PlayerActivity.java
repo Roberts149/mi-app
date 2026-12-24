@@ -26,7 +26,8 @@ import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.ui.PlayerView;
-import androidx.media3.ui.TrackSelectionDialogBuilder;
+import androidx.media3.common.Tracks;
+import java.util.ArrayList;
 
 // Reproductor integrado de MRCASCADAS IPTV MAX+ (Media3 ExoPlayer)
 @UnstableApi
