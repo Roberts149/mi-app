@@ -260,31 +260,113 @@ public class PlayerActivity extends Activity {
 
   // Selector de pistas de Media3
   private void mostrarSelectorPista(
-      int tipo, String titulo, boolean permitirDesactivar) {
+    int tipo, String titulo, boolean permitirDesactivar) {
 
-    if (player == null) return;
+  if (player == null) return;
 
-    TrackSelectionParameters parametros =
-        player.getTrackSelectionParameters();
+  try {
+    Tracks pistas = player.getCurrentTracks();
 
-    boolean desactivado =
-        parametros.disabledTrackTypes.contains(tipo);
-
-    TrackSelectionDialogBuilder constructor =
-        new TrackSelectionDialogBuilder(
-            this, titulo, player, tipo);
+    ArrayList<Tracks.Group> grupos = new ArrayList<>();
+    ArrayList<Integer> indices = new ArrayList<>();
+    ArrayList<String> nombres = new ArrayList<>();
 
     if (permitirDesactivar) {
-      constructor
-          .setShowDisableOption(true)
-          .setIsDisabled(desactivado);
+      nombres.add("Desactivar subtítulos");
     }
 
-    android.app.Dialog dialogo = constructor.build();
+    int seleccionado = permitirDesactivar ? 0 : -1;
+
+    for (Tracks.Group grupo : pistas.getGroups()) {
+      if (grupo.getType() != tipo) continue;
+
+      for (int i = 0; i < grupo.length; i++) {
+        if (!grupo.isTrackSupported(i)) continue;
+
+        androidx.media3.common.Format formato =
+            grupo.getTrackFormat(i);
+
+        String nombre = formato.label;
+
+        if (nombre == null || nombre.trim().isEmpty()) {
+          nombre = formato.language;
+        }
+
+        if (nombre == null || nombre.trim().isEmpty()
+            || nombre.equals("und")) {
+          nombre = "Pista " + (nombres.size() + 1);
+        }
+
+        grupos.add(grupo);
+        indices.add(i);
+        nombres.add(nombre);
+
+        if (grupo.isTrackSelected(i)) {
+          seleccionado = nombres.size() - 1;
+        }
+      }
+    }
+
+    boolean desactivado =
+        player.getTrackSelectionParameters()
+            .disabledTrackTypes.contains(tipo);
+
+    if (permitirDesactivar && desactivado) {
+      seleccionado = 0;
+    }
+
+    if (nombres.isEmpty()) {
+      Toast.makeText(this,
+          "No hay pistas disponibles.",
+          Toast.LENGTH_LONG).show();
+      return;
+    }
+
+    AlertDialog dialogo = new AlertDialog.Builder(this)
+        .setTitle(titulo)
+        .setSingleChoiceItems(
+            nombres.toArray(new String[0]),
+            seleccionado,
+            (dialog, cual) -> {
+
+              TrackSelectionParameters.Builder b =
+                  player.getTrackSelectionParameters()
+                      .buildUpon()
+                      .clearOverridesOfType(tipo);
+
+              if (permitirDesactivar && cual == 0) {
+                b.setTrackTypeDisabled(tipo, true);
+              } else {
+                int posicion =
+                    permitirDesactivar ? cual - 1 : cual;
+
+                if (posicion < 0 || posicion >= grupos.size()) {
+                  dialog.dismiss();
+                  return;
+                }
+
+                b.setTrackTypeDisabled(tipo, false);
+
+                b.addOverride(new TrackSelectionOverride(
+                    grupos.get(posicion).getMediaTrackGroup(),
+                    indices.get(posicion)));
+              }
+
+              player.setTrackSelectionParameters(b.build());
+              dialog.dismiss();
+            })
+        .setNegativeButton("Cerrar", null)
+        .create();
 
     dialogo.setOnDismissListener(d -> recuperarEnfoque());
     dialogo.show();
+
+  } catch (Exception e) {
+    Toast.makeText(this,
+        "Error al mostrar las pistas: " + e.getMessage(),
+        Toast.LENGTH_LONG).show();
   }
+}
 
   private void recuperarEnfoque() {
     if (engrane != null && engrane.getVisibility() == View.VISIBLE) {
