@@ -1,4 +1,3 @@
-
 name: Compilar APK
 
 on:
@@ -7,7 +6,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     permissions:
       contents: write
 
@@ -29,24 +27,25 @@ jobs:
       - name: Instalar dependencias
         run: npm install
 
-      - name: Verificar icono MAX PLUS
-        run: |
-          test -f maxplus-icon-lite.zip
-          unzip -t maxplus-icon-lite.zip
-          mkdir -p /tmp/maxplus-icon
-          unzip -o maxplus-icon-lite.zip -d /tmp/maxplus-icon
-
       - name: Preparar Android
         run: npx cap add android
+
+      - name: Instalar icono MAX PLUS
+        run: |
+          test -f MRCASCADAS-MAX-PLUS-icon-resources.zip
+          unzip -t MRCASCADAS-MAX-PLUS-icon-resources.zip
+          mkdir -p /tmp/maxplus-icon
+          unzip -o MRCASCADAS-MAX-PLUS-icon-resources.zip -d /tmp/maxplus-icon
+          RES=$(find /tmp/maxplus-icon -type d -path '*/res' | head -n 1)
+          test -n "$RES"
+          cp -R "$RES"/. android/app/src/main/res/
 
       - name: Configurar Android TV
         run: |
           python3 - <<'PY'
           from pathlib import Path
-
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-
           s = s.replace(
               '<application',
               '<uses-feature android:name="android.software.leanback" android:required="false" />\n'
@@ -54,7 +53,6 @@ jobs:
               '<application android:usesCleartextTraffic="true"',
               1
           )
-
           p.write_text(s)
           PY
 
@@ -70,12 +68,12 @@ jobs:
           chmod +x exo.sh
           ./exo.sh
 
-      - name: Verificar reproductores
+      - name: Verificar reproductores e icono
         run: |
           grep -q 'PlayerActivity' android/app/src/main/AndroidManifest.xml
           grep -q 'abrirIntegrado(url)' $(find android/app/src/main/java -name MainActivity.java)
           grep -q 'media3-exoplayer-hls' android/app/build.gradle
-          echo "VLC y EXO preparados correctamente"
+          echo "Reproductores e icono preparados"
 
       - name: Compilar APK
         run: |
