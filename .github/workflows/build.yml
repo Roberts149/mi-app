@@ -1,10 +1,6 @@
-
-name: Compilar APK MAX+
+name: Compilar APK
 
 on:
-  push:
-    branches:
-      - reproductor-mejorado
   workflow_dispatch:
 
 jobs:
@@ -15,15 +11,15 @@ jobs:
       contents: write
 
     steps:
-      - name: Descargar proyecto
+      - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      - name: Configurar Node
+      - name: Instalar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Configurar Java
+      - name: Instalar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -32,131 +28,44 @@ jobs:
       - name: Instalar dependencias
         run: npm install
 
+      - name: Verificar icono MAX PLUS
+        run: |
+          test -f maxplus-icon-lite.zip
+          unzip -t maxplus-icon-lite.zip
+          mkdir -p /tmp/maxplus-icon
+          unzip -o maxplus-icon-lite.zip -d /tmp/maxplus-icon
+
       - name: Preparar Android
         run: npx cap add android
 
-      - name: Preparar Google TV y HTTP
+      - name: Configurar Android TV
         run: |
           python3 - <<'PY'
-          import xml.etree.ElementTree as ET
+          from pathlib import Path
 
-          path = "android/app/src/main/AndroidManifest.xml"
-          ns = "http://schemas.android.com/apk/res/android"
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
 
-          ET.register_namespace("android", ns)
-
-          tree = ET.parse(path)
-          root = tree.getroot()
-
-          for feature in [
-              "android.software.leanback",
-              "android.hardware.touchscreen"
-          ]:
-              found = root.find(
-                  f'uses-feature[@{{{ns}}}name="{feature}"]'
-              )
-              if found is None:
-                  ET.SubElement(root, "uses-feature", {
-                      f"{{{ns}}}name": feature,
-                      f"{{{ns}}}required": "false"
-                  })
-
-          app = root.find("application")
-          app.set(
-              f"{{{ns}}}usesCleartextTraffic",
-              "true"
+          s = s.replace(
+              '<application',
+              '<uses-feature android:name="android.software.leanback" android:required="false" />\n'
+              '<uses-feature android:name="android.hardware.touchscreen" android:required="false" />\n'
+              '<application android:usesCleartextTraffic="true"',
+              1
           )
 
-          for activity in root.iter("activity"):
-              for intent in activity.findall("intent-filter"):
-                  categories = [
-                      c.get(f"{{{ns}}}name")
-                      for c in intent.findall("category")
-                  ]
-
-                  if "android.intent.category.LAUNCHER" in categories:
-                      if "android.intent.category.LEANBACK_LAUNCHER" not in categories:
-                          ET.SubElement(intent, "category", {
-                              f"{{{ns}}}name":
-                              "android.intent.category.LEANBACK_LAUNCHER"
-                          })
-
-          tree.write(
-              path,
-              encoding="utf-8",
-              xml_declaration=True
-          )
+          p.write_text(s)
           PY
 
-      - name: Aplicar icono MAX+
+      - name: Preparar reproductor EXO
         run: |
-          if [ -f maxplus-icon-lite.zip ]; then
-            ZIP=maxplus-icon-lite.zip
-          elif [ -f maxplus-icon-lite-v2.zip ]; then
-            ZIP=maxplus-icon-lite-v2.zip
-          else
-            echo "ERROR: No se encuentra el ZIP del icono MAX+ en la raíz."
-            exit 1
-          fi
+          chmod +x exo.sh
+          ./exo.sh
 
-          mkdir -p /tmp/maxplus-icon
-          unzip -o "$ZIP" -d /tmp/maxplus-icon
-
-          if [ ! -d /tmp/maxplus-icon/res ]; then
-            echo "ERROR: El ZIP no contiene la carpeta res."
-            exit 1
-          fi
-
-          cp -R /tmp/maxplus-icon/res/. android/app/src/main/res/
-
-          python3 - <<'PY'
-          import xml.etree.ElementTree as ET
-
-          path = "android/app/src/main/AndroidManifest.xml"
-          ns = "http://schemas.android.com/apk/res/android"
-
-          tree = ET.parse(path)
-          root = tree.getroot()
-          app = root.find("application")
-
-          app.set(f"{{{ns}}}icon", "@mipmap/ic_launcher")
-          app.set(f"{{{ns}}}roundIcon", "@mipmap/ic_launcher_round")
-
-          tree.write(path, encoding="utf-8", xml_declaration=True)
-          PY
-
-      - name: Sincronizar Android
-        run: npx cap sync android
-
-      - name: Verificar archivos del reproductor
+      - name: Preparar reproductor VLC
         run: |
-          test -f vlc.sh || {
-            echo "ERROR: Falta vlc.sh"
-            exit 1
-          }
-          test -f exo.sh || {
-            echo "ERROR: Falta exo.sh"
-            exit 1
-          }
-
-      - name: Integrar VLC
-        run: bash vlc.sh
-        env:
-          CLAVE: ${{ secrets.FIRMA }}
-
-      - name: Integrar reproductor avanzado
-        run: bash exo.sh
-
-      - name: Identificar compilación
-        run: |
-          FILE=android/app/src/main/assets/public/inicio.js
-
-          if [ -f "$FILE" ]; then
-            sed -i "1i window.MRC_V=${{ github.run_number }};" "$FILE"
-          else
-            echo "ERROR: No se encuentra inicio.js"
-            exit 1
-          fi
+          chmod +x vlc.sh
+          ./vlc.sh
 
       - name: Compilar APK
         run: |
@@ -164,20 +73,9 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Preparar APK
-        run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk \
-          MRCASCADAS-MAX-PLUS-${{ github.run_number }}.apk
-
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
-          name: MRCASCADAS-MAX-PLUS-${{ github.run_number }}
-          path: MRCASCADAS-MAX-PLUS-${{ github.run_number }}.apk
-
-      - name: Publicar APK
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ultima
-          name: MRCASCADAS IPTV MAX+ v${{ github.run_number }}
-          files: MRCASCADAS-MAX-PLUS-${{ github.run_number }}.apk
+          name: MRCASCADAS-IPTV-MAX-PLUS
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
