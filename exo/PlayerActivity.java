@@ -595,7 +595,7 @@ public class PlayerActivity extends Activity {
         return true;
       }
 
-      boolean libre = !botones || !visible;
+      boolean libre = !visible;
 
       if (libre && (flecha || ok)) {
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
