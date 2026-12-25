@@ -1,3 +1,4 @@
+
 name: Compilar APK
 on:
   workflow_dispatch:
@@ -20,8 +21,11 @@ jobs:
       - name: Preparar para Google TV y http
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-feature android:name="android.software.leanback" android:required="false" />\n    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />\n    <application android:usesCleartextTraffic="true"#' $M
-          sed -i 's#<category android:name="android.intent.category.LAUNCHER" />#<category android:name="android.intent.category.LAUNCHER" />\n                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />#' $M
+          sed -i 's#<application#<uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <application android:usesCleartextTraffic="true"#' $M
+          sed -i 's#<category android:name="android.intent.category.LAUNCHER" />#<category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />#' $M
       - name: Icono, banner y pantalla de inicio
         continue-on-error: true
         run: |
@@ -85,7 +89,7 @@ jobs:
           PY
       - name: Aplicar icono MAX+
         run: |
-          unzip -o maxplus-icon-lite-v2.zip -d /tmp/maxplus-icon
+          unzip -o maxplus-icon-lite.zip -d /tmp/maxplus-icon
           cp -R /tmp/maxplus-icon/res/. android/app/src/main/res/
           sed -i 's#android:icon="[^"]*"#android:icon="@mipmap/ic_launcher"#' android/app/src/main/AndroidManifest.xml
           sed -i 's#android:roundIcon="[^"]*"#android:roundIcon="@mipmap/ic_launcher_round"#' android/app/src/main/AndroidManifest.xml
