@@ -332,7 +332,9 @@ public class PlayerActivity extends Activity {
         }
         return true;
       }
-      boolean libre = !botones || !visible;
+      // Si el cursor del control esta sobre la barra del tiempo, las flechas la mueven ellas (no adelantan 10 o 30 s)
+      boolean enBarra = visible && getCurrentFocus() instanceof androidx.media3.ui.TimeBar;
+      boolean libre = (!botones || !visible) && !enBarra;
       if (libre && (flecha || ok)) {
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
           if (flecha && canUrls != null && (url.contains("/live/") || player.isCurrentMediaItemLive())) {
