@@ -1,3 +1,4 @@
+
 name: Compilar APK
 
 on:
@@ -57,15 +58,24 @@ jobs:
           p.write_text(s)
           PY
 
+      - name: Preparar reproductor VLC
+        env:
+          CLAVE: ${{ secrets.FIRMA }}
+        run: |
+          chmod +x vlc.sh
+          ./vlc.sh
+
       - name: Preparar reproductor EXO
         run: |
           chmod +x exo.sh
           ./exo.sh
 
-      - name: Preparar reproductor VLC
+      - name: Verificar reproductores
         run: |
-          chmod +x vlc.sh
-          ./vlc.sh
+          grep -q 'PlayerActivity' android/app/src/main/AndroidManifest.xml
+          grep -q 'abrirIntegrado(url)' $(find android/app/src/main/java -name MainActivity.java)
+          grep -q 'media3-exoplayer-hls' android/app/build.gradle
+          echo "VLC y EXO preparados correctamente"
 
       - name: Compilar APK
         run: |
