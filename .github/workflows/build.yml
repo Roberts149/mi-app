@@ -37,12 +37,56 @@ jobs:
 
       - name: Preparar Google TV y HTTP
         run: |
-          M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-feature android:name="android.software.leanback" android:required="false" />
-          <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-          <application android:usesCleartextTraffic="true"#' "$M"
-          sed -i 's#<category android:name="android.intent.category.LAUNCHER" />#<category android:name="android.intent.category.LAUNCHER" />
-          <category android:name="android.intent.category.LEANBACK_LAUNCHER" />#' "$M"
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          path = "android/app/src/main/AndroidManifest.xml"
+          ns = "http://schemas.android.com/apk/res/android"
+
+          ET.register_namespace("android", ns)
+
+          tree = ET.parse(path)
+          root = tree.getroot()
+
+          for feature in [
+              "android.software.leanback",
+              "android.hardware.touchscreen"
+          ]:
+              found = root.find(
+                  f'uses-feature[@{{{ns}}}name="{feature}"]'
+              )
+              if found is None:
+                  ET.SubElement(root, "uses-feature", {
+                      f"{{{ns}}}name": feature,
+                      f"{{{ns}}}required": "false"
+                  })
+
+          app = root.find("application")
+          app.set(
+              f"{{{ns}}}usesCleartextTraffic",
+              "true"
+          )
+
+          for activity in root.iter("activity"):
+              for intent in activity.findall("intent-filter"):
+                  categories = [
+                      c.get(f"{{{ns}}}name")
+                      for c in intent.findall("category")
+                  ]
+
+                  if "android.intent.category.LAUNCHER" in categories:
+                      if "android.intent.category.LEANBACK_LAUNCHER" not in categories:
+                          ET.SubElement(intent, "category", {
+                              f"{{{ns}}}name":
+                              "android.intent.category.LEANBACK_LAUNCHER"
+                          })
+
+          tree.write(
+              path,
+              encoding="utf-8",
+              xml_declaration=True
+          )
+          PY
 
       - name: Aplicar icono MAX+
         run: |
@@ -51,19 +95,49 @@ jobs:
           elif [ -f maxplus-icon-lite-v2.zip ]; then
             ZIP=maxplus-icon-lite-v2.zip
           else
-            echo "ERROR: No se encuentra el ZIP del icono en la raíz."
+            echo "ERROR: No se encuentra el ZIP del icono MAX+ en la raíz."
             exit 1
           fi
 
           mkdir -p /tmp/maxplus-icon
           unzip -o "$ZIP" -d /tmp/maxplus-icon
+
+          if [ ! -d /tmp/maxplus-icon/res ]; then
+            echo "ERROR: El ZIP no contiene la carpeta res."
+            exit 1
+          fi
+
           cp -R /tmp/maxplus-icon/res/. android/app/src/main/res/
 
-          sed -i 's#android:icon="[^"]*"#android:icon="@mipmap/ic_launcher"#' android/app/src/main/AndroidManifest.xml
-          sed -i 's#android:roundIcon="[^"]*"#android:roundIcon="@mipmap/ic_launcher_round"#' android/app/src/main/AndroidManifest.xml
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          path = "android/app/src/main/AndroidManifest.xml"
+          ns = "http://schemas.android.com/apk/res/android"
+
+          tree = ET.parse(path)
+          root = tree.getroot()
+          app = root.find("application")
+
+          app.set(f"{{{ns}}}icon", "@mipmap/ic_launcher")
+          app.set(f"{{{ns}}}roundIcon", "@mipmap/ic_launcher_round")
+
+          tree.write(path, encoding="utf-8", xml_declaration=True)
+          PY
 
       - name: Sincronizar Android
         run: npx cap sync android
+
+      - name: Verificar archivos del reproductor
+        run: |
+          test -f vlc.sh || {
+            echo "ERROR: Falta vlc.sh"
+            exit 1
+          }
+          test -f exo.sh || {
+            echo "ERROR: Falta exo.sh"
+            exit 1
+          }
 
       - name: Integrar VLC
         run: bash vlc.sh
@@ -75,7 +149,14 @@ jobs:
 
       - name: Identificar compilación
         run: |
-          sed -i "1i window.MRC_V=${{ github.run_number }};" android/app/src/main/assets/public/inicio.js
+          FILE=android/app/src/main/assets/public/inicio.js
+
+          if [ -f "$FILE" ]; then
+            sed -i "1i window.MRC_V=${{ github.run_number }};" "$FILE"
+          else
+            echo "ERROR: No se encuentra inicio.js"
+            exit 1
+          fi
 
       - name: Compilar APK
         run: |
@@ -84,7 +165,9 @@ jobs:
           ./gradlew assembleDebug
 
       - name: Preparar APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk MRCASCADAS-MAX-PLUS-${{ github.run_number }}.apk
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk \
+          MRCASCADAS-MAX-PLUS-${{ github.run_number }}.apk
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
@@ -97,4 +180,4 @@ jobs:
         with:
           tag_name: ultima
           name: MRCASCADAS IPTV MAX+ v${{ github.run_number }}
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: MRCASCADAS-MAX-PLUS-${{ github.run_number }}.apk
