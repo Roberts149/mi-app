@@ -340,6 +340,11 @@ public class PlayerActivity extends Activity {
           if (flecha && canUrls != null && (url.contains("/live/") || player.isCurrentMediaItemLive())) {
             if (e.getRepeatCount() == 0) cambiarCanal(k == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
           } else if (flecha) {
+            if (!player.isCurrentMediaItemSeekable()) {
+              // Este archivo no deja saltar: no intentamos, para que no se reinicie la pelicula
+              if (e.getRepeatCount() == 0) Toast.makeText(this, "Esta pelicula no se puede adelantar aqui", Toast.LENGTH_SHORT).show();
+              return true;
+            }
             boolean atras = k == KeyEvent.KEYCODE_DPAD_LEFT;
             long paso = e.getRepeatCount() > 6 ? 60000 : (atras ? 10000 : 30000);
             long pos = player.getCurrentPosition() + (atras ? -paso : paso);
