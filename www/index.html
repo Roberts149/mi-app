@@ -229,9 +229,14 @@ if(!all.length)m.textContent='Sin episodios disponibles.',s.append(m)}).catch(fu
 /* ---- Reproductor (búfer y reconexión) ---- */
 var P={list:[],i:0,h:null,tok:0,tm:0,ct:0,wt:0};
 function play(x,l){P.list=l&&l.length&&l.indexOf(x)>=0?l:[x];P.i=P.list.indexOf(x);go('player');start()}
+/* Lista de canales cercanos, para pasar de canal en el reproductor Integrado (maximo 150 antes y 150 despues) */
+function pub(){try{var x=P.list[P.i];if(!x||x.t!=='live'){window.MRC_COLA=null;return}
+var a=Math.max(0,P.i-150),b=Math.min(P.list.length,P.i+151),L=[],I=0;
+for(var j=a;j<b;j++){var y=P.list[j];if(y&&y.t==='live'){if(j===P.i)I=L.length;L.push({n:y.n,u:urlOf(y)})}}
+window.MRC_COLA=L.length>1?{l:L,i:I}:null}catch(e){window.MRC_COLA=null}}
 function msg(s){$('pm').textContent=s}
 function kill(){var v=$('vid');if(P.h){P.h.destroy();P.h=null}clearTimeout(P.tm);clearTimeout(P.wt);v.onerror=null;v.removeAttribute('src');try{v.load()}catch(e){}}
-function start(){var x=P.list[P.i];if(!x)return;var tok=++P.tok,v=$('vid'),u=urlOf(x),isH=/\.m3u8(\?|$)/i.test(u);$('pt').textContent=x.n;$('pf').textContent=isFav(x)?'★':'☆';kill();msg('Cargando…');addRecent(x);var rp=x.t==='live'?0:(pos()[x.k]||0);
+function start(){var x=P.list[P.i];if(!x)return;pub();var tok=++P.tok,v=$('vid'),u=urlOf(x),isH=/\.m3u8(\?|$)/i.test(u);$('pt').textContent=x.n;$('pf').textContent=isFav(x)?'★':'☆';kill();msg('Cargando…');addRecent(x);var rp=x.t==='live'?0:(pos()[x.k]||0);
 var tr=isH?(v.canPlayType('application/vnd.apple.mpegurl')?['n','h']:['h','n']):['n','h'],ti=0;
 function nx(){if(tok!==P.tok)return;var m=tr[ti++];if(!m){v.onerror=null;msg('No se pudo reproducir. Prueba otro canal o revisa tu servicio.');return}
 kill();P.tm=setTimeout(nx,10000);v.onerror=nx;
