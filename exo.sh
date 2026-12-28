@@ -38,15 +38,41 @@ s = open(p, encoding="utf-8").read()
 ancla = 'String elegido = pref.contains("nova")'
 metodo = '''private void abrirIntegrado(String url) {
     getBridge().getWebView().evaluateJavascript(
-        "(function(){var t=document.getElementById('pt');return (t&&t.textContent||'').trim()})()", r -> {
+        "(function(){var t=document.getElementById('pt');var c=window.MRC_COLA;return JSON.stringify({t:(t&&t.textContent||'').trim(),c:c||null})})()", r -> {
       String t = "";
-      try {
-        if (r != null && !r.equals("null")) t = new org.json.JSONArray("[" + r + "]").getString(0);
-      } catch (Exception ex) {
-        t = "";
-      }
       Intent n = new Intent(this, PlayerActivity.class);
       n.putExtra("url", url);
+      try {
+        if (r != null && !r.equals("null")) {
+          String s = new org.json.JSONArray("[" + r + "]").getString(0);
+          org.json.JSONObject o = new org.json.JSONObject(s);
+          t = o.optString("t", "");
+          org.json.JSONObject c = o.optJSONObject("c");
+          if (c != null) {
+            org.json.JSONArray l = c.getJSONArray("l");
+            String[] nn = new String[l.length()];
+            String[] uu = new String[l.length()];
+            int idx = -1;
+            for (int j = 0; j < l.length(); j++) {
+              org.json.JSONObject it = l.getJSONObject(j);
+              nn[j] = it.optString("n", "");
+              uu[j] = it.optString("u", "");
+              if (uu[j].equals(url)) idx = j;
+            }
+            if (idx < 0) {
+              idx = c.optInt("i", -1);
+              if (idx >= nn.length || (idx >= 0 && !nn[idx].equals(t))) idx = -1;
+            }
+            if (idx >= 0 && nn.length > 1) {
+              n.putExtra("can_n", nn);
+              n.putExtra("can_u", uu);
+              n.putExtra("can_i", idx);
+            }
+          }
+        }
+      } catch (Exception ex) {
+        // si algo falla con la lista, igual abre el canal
+      }
       n.putExtra("titulo", t);
       startActivity(n);
     });
